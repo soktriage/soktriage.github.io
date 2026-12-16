@@ -54,8 +54,29 @@
   }
   function ikonBtnEl(cls, name) { var b = el('button', cls); b.type = 'button'; b.innerHTML = ikonSvg(name); return b; }
 
+  // ---- MODULOK (triázson túli kiegészítések) ---------------------------------
+  // A validálási változatban csak a triázshoz szükséges felület látszik. A többi modul
+  // kódja és adata megmarad, itt kapcsolható vissza egyenként (false → true), vagy
+  // kipróbáláshoz mindegyik egyszerre a cím végére írt ?teljes=1 kapcsolóval.
+  var MODUL = {
+    azonositas: false,  // ápoló neve, betegazonosító, vonalkód
+    betegut: false,     // betegút, elhelyezés, felvételi alapelvek
+    tetra: false,       // TETRA / telefonos riasztás adatlapja
+    torlodas: false,    // torlódási nézet, re-triage várólista
+    tek: false,         // területi ellátás kereső
+    infekcio: false,    // izolációs igény
+    ertekleltar: false  // értékleltár-figyelmeztetés zavart betegnél
+  };
+  if (/[?&]teljes=1(&|$)/.test(window.location.search)) Object.keys(MODUL).forEach(function (k) { MODUL[k] = true; });
+  var KEZDO = MODUL.azonositas ? 'azonositas' : 'kritikus';
+  // Kikapcsolt modul képernyőjére mutató (pl. korábban mentett) lépés → kezdőlépés.
+  function elerhetoLepes(id) {
+    if (!id || (id === 'varolista' && !MODUL.torlodas) || MODUL[id] === false) return KEZDO;
+    return id;
+  }
+
   // ---- állapot --------------------------------------------------------------
-  var S = { step: 'azonositas', history: [], beteg: {}, azon: {}, catKey: null, pathLog: [], utolso: null, autoMezo: {}, keziMezo: {} };
+  var S = { step: KEZDO, history: [], beteg: {}, azon: {}, catKey: null, pathLog: [], utolso: null, autoMezo: {}, keziMezo: {} };
 
   // Derivációk: kemény numerikus paraméterből előre kitöltött módosító (forráshű).
   // A legsúlyosabb nyer, ha több paraméter is ugyanarra a mezőre mutat. Kézzel
@@ -153,7 +174,7 @@
     { id: 'modosito', cim: 'Panasz-specifikus' },
     { id: 'gyermek', cim: 'Gyermek' },
     { id: 'eredmeny', cim: 'Eredmény' },
-  ];
+  ].filter(function (l) { return MODUL[l.id] !== false; });
   function lepesIndex(id) { for (var i = 0; i < LEPESEK.length; i++) if (LEPESEK[i].id === id) return i; return 0; }
 
   function kihagyando(id) {
@@ -358,7 +379,7 @@
   function megy(id) { S.history.push(S.step); S.step = id; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
   function vissza() { if (S.history.length) { S.step = S.history.pop(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }
   function ujra() {
-    S = { step: 'azonositas', history: [], beteg: {}, azon: {}, catKey: null, pathLog: [], utolso: null, autoMezo: {}, keziMezo: {} };
+    S = { step: KEZDO, history: [], beteg: {}, azon: {}, catKey: null, pathLog: [], utolso: null, autoMezo: {}, keziMezo: {} };
     aktivTorol(); ertekel(); render();
   }
 
@@ -403,7 +424,7 @@
   }
   function sVisszaallit(o) {
     enumAtir(o.beteg);
-    S = { step: o.step || 'azonositas', history: [], beteg: o.beteg || {}, azon: o.azon || {}, catKey: o.catKey || null, pathLog: o.pathLog || [], utolso: null, autoMezo: {}, keziMezo: o.keziMezo || {}, panaszKereso: o.panaszKereso || '', leletRaw: o.leletRaw || '', leletMsg: o.leletMsg || '', tetra: o.tetra || {}, betegut: o.betegut || {} };
+    S = { step: elerhetoLepes(o.step), history: [], beteg: o.beteg || {}, azon: o.azon || {}, catKey: o.catKey || null, pathLog: o.pathLog || [], utolso: null, autoMezo: {}, keziMezo: o.keziMezo || {}, panaszKereso: o.panaszKereso || '', leletRaw: o.leletRaw || '', leletMsg: o.leletMsg || '', tetra: o.tetra || {}, betegut: o.betegut || {} };
     ertekel();
   }
   function perzisztal() { try { localStorage.setItem(STORE_AKTIV, JSON.stringify(idobelyeggel(sMentheto()))); } catch (e) {} }
@@ -580,7 +601,7 @@
       // ezért a leltárban is látszik. Automatikus lejárata szándékosan NINCS: az
       // eljárásrend a műszakvezető orvos döntéséig hatályban marad, és egy csendes
       // lejárat azt a látszatot keltené, hogy visszaálltunk normál üzemre.
-      { cimke: 'Torlódási nézet (elrendelő orvos neve)', db: torlodasAktiv() ? 1 : 0, szemelyes: true }
+      { cimke: 'Torlódási nézet (elrendelő orvos neve)', db: torlodas() ? 1 : 0, szemelyes: true }
     ];
   }
 
@@ -594,6 +615,8 @@
     [STORE_AKTIV, STORE_PARK, STORE_HISTORY, STORE_VARO, STORE_STAFF, STORE_STAFF_AKTIV].forEach(function (k) {
       try { localStorage.removeItem(k); } catch (e) {}
     });
+    // Kikapcsolt torlódási modulnál a nézet a felületről nem szüntethető meg, ezért itt törlődik.
+    if (!MODUL.torlodas) torlodasMent(null);
   }
 
   // ---- ELŐZMÉNYEK (befejezett triázsok) + ÁPOLÓ-lista ------------------------
@@ -1114,7 +1137,7 @@
   function torlodasSavRajzol() {
     var sav = $('torlodas-sav'); if (!sav) return;
     sav.innerHTML = '';
-    var t = torlodas();
+    var t = MODUL.torlodas ? torlodas() : null;
     var lista = varolista();
     if (!t || !t.aktiv) {
       // Normál üzemben 0 pixel — KIVÉVE, ha maradtak betegek a re-triage listán. Korábban
@@ -2017,9 +2040,9 @@
     } else {
       so.push('BESOROLÁS: nincs automatikus javaslat — kézi döntés szükséges.');
     }
-    var inf = infekcioOsszegzes();
+    var inf = MODUL.infekcio ? infekcioOsszegzes() : null;
     if (inf) so.push('IZOLÁCIÓS IGÉNY: ' + inf.tipus.join(' + ') + ' — PPE/elhelyezés: ' + inf.ppe.join(' · '));
-    if (zavartTudatE()) so.push('ÉRTÉKLELTÁR SZÜKSÉGES: zavart tudatállapot / GCS < 14 — a beteg vagyontárgyainak listázása.');
+    if (MODUL.ertekleltar && zavartTudatE()) so.push('ÉRTÉKLELTÁR SZÜKSÉGES: zavart tudatállapot / GCS < 14 — a beteg vagyontárgyainak listázása.');
     return so.join('\n');
   }
   function vagolapra(szoveg, gomb) {
@@ -2070,7 +2093,7 @@
       var buBtn = elIko('button', 'btn btn-full', 'utvonal', 'Betegút és elhelyezés'); buBtn.type = 'button';
       buBtn.classList.add('no-print'); buBtn.style.marginTop = '4px';
       buBtn.onclick = function () { S.betegutElozoStep = 'eredmeny'; S.step = 'betegut'; render(); };
-      colA.appendChild(buBtn);
+      if (MODUL.betegut) colA.appendChild(buBtn);
     } else {
       colA.appendChild(el('div', 'result-none', 'Nincs automatikus javaslat — egyetlen szabály sem teljesült. Ellenőrizze a kitöltést, vagy döntsön a folyamat alapján kézzel.'));
       // ZSÁKUTCA-JAVÍTÁS: eddig a Betegút kizárólag akkor volt elérhető, ha a motor adott szintet —
@@ -2079,7 +2102,7 @@
       var buBtn2 = elIko('button', 'btn btn-ghost btn-full', 'utvonal', 'Betegút és elhelyezés (kézi besorolással)');
       buBtn2.type = 'button'; buBtn2.classList.add('no-print'); buBtn2.style.marginTop = '8px';
       buBtn2.onclick = function () { S.betegutElozoStep = 'eredmeny'; S.step = 'betegut'; render(); };
-      colA.appendChild(buBtn2);
+      if (MODUL.betegut) colA.appendChild(buBtn2);
     }
 
     // előre kitöltött, megerősítésre váró (derivált) mezők jelzése
@@ -2096,10 +2119,10 @@
     }
 
     // infekciókontroll / izolációs igény (szerkeszthető, mindig látszik — a kiszűrés kötelező)
-    colA.appendChild(infekcioVezerlo());
+    if (MODUL.infekcio) colA.appendChild(infekcioVezerlo());
 
     // zavart tudat / GCS < 14 → értékleltár szükséges
-    if (zavartTudatE()) {
+    if (MODUL.ertekleltar && zavartTudatE()) {
       var lz = el('div', 'warn'); lz.style.background = '#FEF9E7'; lz.style.borderColor = '#B7950B'; lz.style.color = '#7D6608';
       lz.innerHTML = ikonSvg('warn') + ' <b>Zavart tudatállapot / GCS &lt; 14</b> — <b>értékleltár szükséges</b>.';
       colA.appendChild(lz);
@@ -2223,10 +2246,10 @@
     if (e.azonositok.eletkorHonap != null) { S.beteg.eletkorHonap = e.azonositok.eletkorHonap; S.beteg.eletkorEv = null; S.beteg.korKat = null; }
     ertekel();
     var html = '<span class="ok">Átvéve: ' + e.talalatok.filter(function (k) { return k !== 'map'; }).map(function (k) { return nev[k] || k; }).join(', ') + '.</span>';
-    if (e.azonositok.nev) html += ' Beteg: <b>' + htmlBiztos(e.azonositok.nev) + '</b>';
+    if (MODUL.azonositas && e.azonositok.nev) html += ' Beteg: <b>' + htmlBiztos(e.azonositok.nev) + '</b>';
     if (e.azonositok.eletkorEv != null) html += ' (' + e.azonositok.eletkorEv + ' év)';
-    if (e.azonositok.kba) html += ' · KBA: ' + htmlBiztos(e.azonositok.kba);
-    naplo('Lelet átvétele', (e.azonositok.nev || '') + (e.azonositok.kba ? ' · KBA ' + e.azonositok.kba : ''));
+    if (MODUL.azonositas && e.azonositok.kba) html += ' · KBA: ' + htmlBiztos(e.azonositok.kba);
+    naplo('Lelet átvétele', !MODUL.azonositas ? '' : (e.azonositok.nev || '') + (e.azonositok.kba ? ' · KBA ' + e.azonositok.kba : ''));
     S.leletMsg = html;
     msgEl.innerHTML = html;
   }
@@ -2716,7 +2739,7 @@
   function torlodas() {
     try { return JSON.parse(localStorage.getItem(STORE_TORL) || 'null') || null; } catch (e) { return null; }
   }
-  function torlodasAktiv() { var t = torlodas(); return !!(t && t.aktiv); }
+  function torlodasAktiv() { if (!MODUL.torlodas) return false; var t = torlodas(); return !!(t && t.aktiv); }
   function torlodasMent(o) { try { o ? localStorage.setItem(STORE_TORL, JSON.stringify(o)) : localStorage.removeItem(STORE_TORL); } catch (e) {} }
   function percTol(ts) { return ts ? Math.floor((Date.now() - ts) / 60000) : null; }
   function idoSzoveg(perc) {
@@ -2971,7 +2994,7 @@
   }
   function varolistaSzoveg() {
     var L = ['RE-TRIAGE VÁRÓLISTA (' + oraPerc(Date.now()) + ')'];
-    var t = torlodas();
+    var t = MODUL.torlodas ? torlodas() : null;
     if (t) L.push('Torlódási nézet bekapcsolva: ' + oraPerc(t.ido) + (t.elrendelo ? ' · elrendelte: ' + t.elrendelo : ''));
     L.push('FIGYELEM: a sorrendet a beteg állapota és triázs-kategóriája dönti el, NEM az érkezési idő.');
     varolista().slice().sort(function (a, b) { return varoRendezoKulcs(a) - varoRendezoKulcs(b) || a.erkezes - b.erkezes; })
@@ -3006,8 +3029,17 @@
   // tábla, a gyermek vitál-sávok) SEHOL nem jelent meg a felületen, a TEK és a
   // felvételi alapelvek pedig csak a folyamat VÉGÉN, a betegút képernyőn voltak
   // elérhetők. Ez a modul mindegyiket előhozza a kezdőképernyőről is.
+  // A Tudástár a kikapcsolt modulok anyagát sem listában, sem keresésben nem mutatja.
+  function tudastarKB() {
+    var K = Object.create(KB);
+    if (!MODUL.tek) K.tek = null;
+    if (!MODUL.betegut) K.betegut = null;
+    if (!MODUL.torlodas) K.torlodas = null;
+    if (!MODUL.infekcio) K.infekciokontroll = null;
+    return K;
+  }
   function tudastarSzekciok() {
-    var K = KB, ki = [];
+    var K = tudastarKB(), ki = [];
     ki.push({ id: 'szintek', cim: 'MSTR-szintek', leiras: 'Az 5 kategória célideje, újraértékelési időköze és tipikus esetei.', db: (K.levels || []).length });
     if ((K.tek || {}).telepulesek) ki.push({ id: 'tek', cim: 'Területi ellátás (TEK) — kereső', leiras: 'Kerület / település → mely SE-klinikák látják el. Offline kereső.', db: (K.tek.keruletek || []).length + (K.tek.telepulesek || []).length, overlay: true });
     ki.push({ id: 'tablak', cim: 'Döntési és vitál-táblák', leiras: 'Légzés, keringés, GCS, láz/SIRS, fájdalom, vérzékenység, baleseti mechanizmus.', db: (K.vitalsReference || []).length });
@@ -3029,7 +3061,7 @@
   function tudastarTetelek() {
     // Egységes, kereshető tételsor MINDEN szekcióból (cím + szöveg + forrás).
     if (_tudastarCache) return _tudastarCache;
-    var K = KB, t = [];
+    var K = tudastarKB(), t = [];
     (K.levels || []).forEach(function (l) {
       t.push({ szekcio: 'szintek', cim: 'MSTR ' + l.level + ' — ' + l.name,
         szoveg: l.description + '\n\n' + cimkezettIdo('Orvosi értékelés', l.targetTime) + ' · Ápolói: ' + l.nurseTime + ' · Újraértékelés: ' + l.reassess +
@@ -3224,7 +3256,7 @@
 
     var row = el('div', 'nav-row');
     var back = el('button', 'btn btn-ghost', '← Vissza'); back.type = 'button';
-    back.onclick = function () { S.step = S.tudastarElozoStep || 'azonositas'; render(); };
+    back.onclick = function () { S.step = S.tudastarElozoStep || KEZDO; render(); };
     row.appendChild(back);
     c.appendChild(row);
     fo.appendChild(c);
@@ -3398,7 +3430,7 @@
     // — Műveletek —
     var row = el('div', 'nav-row'); row.classList.add('no-print');
     var vissza = el('button', 'btn btn-ghost', '← Vissza a triázshoz'); vissza.type = 'button';
-    vissza.onclick = function () { S.step = S.tetraElozoStep || 'azonositas'; render(); };
+    vissza.onclick = function () { S.step = S.tetraElozoStep || KEZDO; render(); };
     row.appendChild(vissza);
     row.appendChild(el('span', 'spacer'));
     var cp = elIko('button', 'btn btn-ghost', 'complaint', 'TETRA-lap vágólapra'); cp.type = 'button';
@@ -3475,9 +3507,9 @@
     tetraBtn.title = 'TETRA / telefon riasztás adatfelvételi lap (a triázstól független)';
     tetraBtn.classList.add('btn-hdr');
     tetraBtn.onclick = function () { if (S.step !== 'tetra') { S.tetraElozoStep = S.step; S.step = 'tetra'; render(); } };
-    hdr.appendChild(tetraBtn);
+    if (MODUL.tetra) hdr.appendChild(tetraBtn);
     var tudBtn = elIko('button', 'btn btn-ghost', 'book', 'Tudástár'); tudBtn.id = 'tud-hdr'; tudBtn.type = 'button';
-    tudBtn.title = 'Tudástár — MSTR-szintek, döntési táblák, területi ellátás (TEK), folyamat-szabályok, fogalmak. Bármikor elérhető.';
+    tudBtn.title = 'Tudástár — MSTR-szintek, döntési táblák, ' + (MODUL.tek ? 'területi ellátás (TEK), ' : '') + 'folyamat-szabályok, fogalmak. Bármikor elérhető.';
     tudBtn.classList.add('btn-hdr');
     tudBtn.onclick = function () { if (S.step !== 'tudastar') { S.tudastarElozoStep = S.step; S.step = 'tudastar'; render(); } };
     hdr.appendChild(tudBtn);
@@ -3485,7 +3517,7 @@
     torlBtn.title = 'Torlódási eljárásrend (4/2026. Igazgatói Utasítás) — a nézet be-/kikapcsolása. Az elrendelés a műszakvezető orvos hatásköre.';
     torlBtn.classList.add('btn-hdr');
     torlBtn.onclick = torlodasKapcsolo;
-    hdr.appendChild(torlBtn);
+    if (MODUL.torlodas) hdr.appendChild(torlBtn);
     var tort = elIko('button', 'btn btn-ghost', 'history', 'Előzmények'); tort.id = 'tort-hdr'; tort.type = 'button';
     tort.classList.add('btn-hdr');
     tort.onclick = elozmenyekMutat;
@@ -3493,7 +3525,7 @@
     var b = elIko('button', 'btn btn-ghost', 'refresh', 'Új beteg'); b.id = 'uj-beteg-hdr'; b.type = 'button';
     b.title = 'Befejezett beteg → Előzményekbe; folyamatban lévő → Félbehagyott felvétel közé (nem vész el); majd üres lap.';
     b.onclick = function () {
-      if (S.step === 'azonositas' && !vanErdemiKitoltes()) return; // már üres
+      if (S.step === KEZDO && !vanErdemiKitoltes()) return; // már üres
       ujBeteg();
     };
     hdr.appendChild(b);
