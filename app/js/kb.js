@@ -21,7 +21,7 @@
     "counts": {
       "levels": 5,
       "complaints": 163,
-      "rules": 415,
+      "rules": 416,
       "vitalBands": 2,
       "processRules": 39,
       "reference": 45,
@@ -81,7 +81,7 @@
     {
       "level": 2,
       "name": "Kritikus",
-      "color": "#D35400",
+      "color": "#C44E00",
       "colorName": "narancs",
       "targetTime": "orvosi értékelés 15 percen belül",
       "nurseTime": "azonnal",
@@ -134,7 +134,7 @@
     {
       "level": 3,
       "name": "Sürgős",
-      "color": "#B7950B",
+      "color": "#F2C511",
       "colorName": "sárga",
       "targetTime": "orvosi értékelés 30 percen belül",
       "nurseTime": "30 percen belül",
@@ -6538,7 +6538,7 @@
     {
       "id": "masodlagos_12",
       "name": "Hipertenzió: SBP > 220 Hgmm + tünet → MSTR 2",
-      "applies_to": "felnott",
+      "applies_to": "mind",
       "condition_text": "Szisztolés vérnyomás > 220 Hgmm ÉS bármely hipertenzióval kapcsolatos tünet (hirtelen fejfájás, zavartság, hányinger, hányinger, légszomj/nehézlégzés, mellkasi fájdalom). A DBP > 130 Hgmm ugyanezt a szintet adja (lásd masodlagos_13).",
       "condition": [
         {
@@ -6567,6 +6567,10 @@
         {
           "doc": "tankonyv",
           "page": 79
+        },
+        {
+          "doc": "ctas",
+          "page": 239
         }
       ],
       "notes": "A forrás a feltételt VAGY-kapcsolatban adja (SBP > 220 VAGY DBP > 130); a VAGY nem fejezhető ki egyetlen condition-tömbben, ezért a szisztolés és diasztolés ág külön szabály. Tankönyv első sora nyomtatási hibával 'RR syst 220' (> jel nélkül) szerepel; a jegyzet szerint > 220. | Tünetlista (CTAS COT-2008 DIA 39): légszomj, mellkasi fájdalom, ZAVARTSÁG, HIRTELEN fejfájás, hányinger/hányás.",
@@ -6579,7 +6583,7 @@
     {
       "id": "masodlagos_13",
       "name": "Hipertenzió: DBP > 130 Hgmm + tünet → MSTR 2",
-      "applies_to": "felnott",
+      "applies_to": "mind",
       "condition_text": "Diasztolés vérnyomás > 130 Hgmm ÉS bármely hipertenzióval kapcsolatos tünet (hirtelen fejfájás, zavartság, hányinger, hányinger, légszomj/nehézlégzés, mellkasi fájdalom).",
       "condition": [
         {
@@ -6608,6 +6612,10 @@
         {
           "doc": "tankonyv",
           "page": 79
+        },
+        {
+          "doc": "ctas",
+          "page": 239
         }
       ],
       "notes": "A szisztolés ág: masodlagos_12. | Tünetlista (CTAS COT-2008 DIA 39): légszomj, mellkasi fájdalom, ZAVARTSÁG, HIRTELEN fejfájás, hányinger/hányás.",
@@ -6620,7 +6628,7 @@
     {
       "id": "masodlagos_14",
       "name": "Hipertenzió: SBP > 220 Hgmm tünet nélkül → MSTR 3",
-      "applies_to": "felnott",
+      "applies_to": "mind",
       "condition_text": "Szisztolés vérnyomás > 220 Hgmm, nincs kísérő tünet.",
       "condition": [
         {
@@ -6649,6 +6657,10 @@
         {
           "doc": "tankonyv",
           "page": 79
+        },
+        {
+          "doc": "ctas",
+          "page": 239
         }
       ],
       "notes": "A diasztolés ág: masodlagos_15.",
@@ -6661,7 +6673,7 @@
     {
       "id": "masodlagos_15",
       "name": "Hipertenzió: DBP > 130 Hgmm tünet nélkül → MSTR 3",
-      "applies_to": "felnott",
+      "applies_to": "mind",
       "condition_text": "Diasztolés vérnyomás > 130 Hgmm, nincs kísérő tünet.",
       "condition": [
         {
@@ -6690,6 +6702,10 @@
         {
           "doc": "tankonyv",
           "page": 79
+        },
+        {
+          "doc": "ctas",
+          "page": 239
         }
       ],
       "notes": "",
@@ -6702,7 +6718,7 @@
     {
       "id": "masodlagos_16",
       "name": "Hipertenzió: SBP 200-220 Hgmm + tünet → MSTR 3",
-      "applies_to": "felnott",
+      "applies_to": "mind",
       "condition_text": "Szisztolés vérnyomás 200-220 Hgmm ÉS bármely hipertenzióval kapcsolatos tünet (hirtelen fejfájás, zavartság, hányinger, hányinger, légszomj/nehézlégzés, mellkasi fájdalom).",
       "condition": [
         {
@@ -6732,6 +6748,10 @@
         {
           "doc": "tankonyv",
           "page": 79
+        },
+        {
+          "doc": "ctas",
+          "page": 239
         }
       ],
       "notes": "A diasztolés ág: masodlagos_17. | Tünetlista (CTAS COT-2008 DIA 39): légszomj, mellkasi fájdalom, ZAVARTSÁG, HIRTELEN fejfájás, hányinger/hányás.",
@@ -6744,7 +6764,7 @@
     {
       "id": "masodlagos_17",
       "name": "Hipertenzió: DBP 110-130 Hgmm + tünet → MSTR 3",
-      "applies_to": "felnott",
+      "applies_to": "mind",
       "condition_text": "Diasztolés vérnyomás 110-130 Hgmm ÉS bármely hipertenzióval kapcsolatos tünet (hirtelen fejfájás, zavartság, hányinger, hányinger, légszomj/nehézlégzés, mellkasi fájdalom).",
       "condition": [
         {
@@ -6774,6 +6794,10 @@
         {
           "doc": "tankonyv",
           "page": 79
+        },
+        {
+          "doc": "ctas",
+          "page": 239
         }
       ],
       "notes": "Tünetlista (CTAS COT-2008 DIA 39): légszomj, mellkasi fájdalom, ZAVARTSÁG, HIRTELEN fejfájás, hányinger/hányás.",
@@ -6786,7 +6810,7 @@
     {
       "id": "masodlagos_18",
       "name": "Hipertenzió: SBP 200-220 Hgmm tünet nélkül → MSTR 4 (4-5)",
-      "applies_to": "felnott",
+      "applies_to": "mind",
       "condition_text": "Szisztolés vérnyomás 200-220 Hgmm, nincs kísérő tünet.",
       "condition": [
         {
@@ -6816,6 +6840,10 @@
         {
           "doc": "tankonyv",
           "page": 79
+        },
+        {
+          "doc": "ctas",
+          "page": 239
         }
       ],
       "notes": "A forrás 'MSTR 4 & 5' szintet ad; a biztonságosabb (magasabb) 4-es szintet vettük fő értéknek, a végső 4/5 klinikai megítéléstől függ. A diasztolés ág: masodlagos_19.",
@@ -6828,7 +6856,7 @@
     {
       "id": "masodlagos_19",
       "name": "Hipertenzió: DBP 110-130 Hgmm tünet nélkül → MSTR 4 (4-5)",
-      "applies_to": "felnott",
+      "applies_to": "mind",
       "condition_text": "Diasztolés vérnyomás 110-130 Hgmm, nincs kísérő tünet.",
       "condition": [
         {
@@ -6858,6 +6886,10 @@
         {
           "doc": "tankonyv",
           "page": 79
+        },
+        {
+          "doc": "ctas",
+          "page": 239
         }
       ],
       "notes": "A forrás 'MSTR 4 & 5' szintet ad; a biztonságosabb 4-es szintet vettük fő értéknek.",
@@ -6958,7 +6990,7 @@
     {
       "id": "masodlagos_26",
       "name": "Magzati aprórész vagy köldökzsinór előesése → MSTR 1",
-      "applies_to": "felnott",
+      "applies_to": "mind",
       "condition_text": "Vezető panasz: terhesség > 20. hét. Módosító: Magzati aprórész vagy köldökzsinór előesése.",
       "condition": [
         {
@@ -6975,6 +7007,10 @@
         {
           "doc": "tankonyv",
           "page": 80
+        },
+        {
+          "doc": "ctas",
+          "page": 324
         }
       ],
       "notes": "Térd-könyök helyzetben szállítás az ellátóhelyre.",
@@ -6987,7 +7023,7 @@
     {
       "id": "masodlagos_27",
       "name": "Hüvelyi vérzés a terhesség 3. trimeszterében → MSTR 1",
-      "applies_to": "felnott",
+      "applies_to": "mind",
       "condition_text": "Vezető panasz: terhesség > 20. hét. Módosító: Hüvelyi vérzés a terhesség 3. trimeszterében.",
       "condition": [
         {
@@ -7004,6 +7040,10 @@
         {
           "doc": "tankonyv",
           "page": 80
+        },
+        {
+          "doc": "ctas",
+          "page": 324
         }
       ],
       "notes": "3. trimeszteri vérzés elöl fekvő lepény leválása miatt jöhet létre.",
@@ -7016,7 +7056,7 @@
     {
       "id": "masodlagos_28",
       "name": "Vajúdás (fájások ≤ 2 perc) → MSTR 2",
-      "applies_to": "felnott",
+      "applies_to": "mind",
       "condition_text": "Vezető panasz: terhesség > 20. hét. Módosító: Vajúdás (fájások ≤ 2 perc).",
       "condition": [
         {
@@ -7033,6 +7073,10 @@
         {
           "doc": "tankonyv",
           "page": 80
+        },
+        {
+          "doc": "ctas",
+          "page": 324
         }
       ],
       "notes": "",
@@ -7045,7 +7089,7 @@
     {
       "id": "masodlagos_29",
       "name": "Magzati mozgás és/vagy szívverés hiánya → MSTR 2",
-      "applies_to": "felnott",
+      "applies_to": "mind",
       "condition_text": "Vezető panasz: terhesség > 20. hét. Módosító: Magzati mozgás és/vagy szívverés hiánya.",
       "condition": [
         {
@@ -7062,6 +7106,10 @@
         {
           "doc": "tankonyv",
           "page": 80
+        },
+        {
+          "doc": "ctas",
+          "page": 324
         }
       ],
       "notes": "Az orvos megérkezéséig babydopp-pal szívhang kereshető az anya megnyugtatására.",
@@ -7074,7 +7122,7 @@
     {
       "id": "masodlagos_30",
       "name": "Fejfájás +/- ödéma +/- hasi fájdalom +/- hipertenzió → MSTR 2",
-      "applies_to": "felnott",
+      "applies_to": "mind",
       "condition_text": "Vezető panasz: terhesség > 20. hét. Módosító: Fejfájás +/- ödéma +/- hasi fájdalom +/- hipertenzió.",
       "condition": [
         {
@@ -7091,6 +7139,10 @@
         {
           "doc": "tankonyv",
           "page": 80
+        },
+        {
+          "doc": "ctas",
+          "page": 324
         }
       ],
       "notes": "HELLP-szindróma / eclampsia veszélyét jelezheti.",
@@ -7103,7 +7155,7 @@
     {
       "id": "masodlagos_31",
       "name": "Lezajlott szülés → MSTR 2",
-      "applies_to": "felnott",
+      "applies_to": "mind",
       "condition_text": "Vezető panasz: terhesség > 20. hét. Módosító: Lezajlott szülés.",
       "condition": [
         {
@@ -7120,6 +7172,10 @@
         {
           "doc": "tankonyv",
           "page": 80
+        },
+        {
+          "doc": "ctas",
+          "page": 324
         }
       ],
       "notes": "Lezajlott szülés csak akkor MSTR 2, ha sima szülés zajlott és a placenta tamponál; életet veszélyeztető atóniás vérzésnél MSTR 1.",
@@ -7132,7 +7188,7 @@
     {
       "id": "masodlagos_32",
       "name": "Vajúdás (fájások > 2 perc) → MSTR 3",
-      "applies_to": "felnott",
+      "applies_to": "mind",
       "condition_text": "Vezető panasz: terhesség > 20. hét. Módosító: Vajúdás (fájások > 2 perc).",
       "condition": [
         {
@@ -7149,6 +7205,10 @@
         {
           "doc": "tankonyv",
           "page": 80
+        },
+        {
+          "doc": "ctas",
+          "page": 324
         }
       ],
       "notes": "",
@@ -7161,7 +7221,7 @@
     {
       "id": "masodlagos_33",
       "name": "Magzatvíz szivárgás lehetősége → MSTR 3",
-      "applies_to": "felnott",
+      "applies_to": "mind",
       "condition_text": "Vezető panasz: terhesség > 20. hét. Módosító: Magzatvíz szivárgás lehetősége.",
       "condition": [
         {
@@ -7178,6 +7238,10 @@
         {
           "doc": "tankonyv",
           "page": 80
+        },
+        {
+          "doc": "ctas",
+          "page": 324
         }
       ],
       "notes": "",
@@ -9962,7 +10026,8 @@
       "level": 5,
       "source": [
         {
-          "doc": "ctas"
+          "doc": "ctas",
+          "page": 148
         }
       ],
       "notes": "Alapszint (floor) a lefedettségi audit baseline-oszlopából, forrás-ellenőrzött. Audit-forrás: ctas: Cough / Congestion (5 | Chronic cough / congestion with normal vital signs)",
@@ -9981,7 +10046,8 @@
       "level": 4,
       "source": [
         {
-          "doc": "ctas"
+          "doc": "ctas",
+          "page": 150
         }
       ],
       "notes": "Alapszint (floor) a lefedettségi audit baseline-oszlopából, forrás-ellenőrzött. Audit-forrás: ctas: Hemoptysis (4 | Hemoptysis, appears well)",
@@ -10000,7 +10066,8 @@
       "level": 4,
       "source": [
         {
-          "doc": "ctas"
+          "doc": "ctas",
+          "page": 149
         }
       ],
       "notes": "Alapszint (floor) a lefedettségi audit baseline-oszlopából, forrás-ellenőrzött. Audit-forrás: ctas: Hyperventilation (4 | Hyperventilation resolved, appears well)",
@@ -10019,7 +10086,8 @@
       "level": 4,
       "source": [
         {
-          "doc": "ctas"
+          "doc": "ctas",
+          "page": 146
         }
       ],
       "notes": "Alapszint (floor) a lefedettségi audit baseline-oszlopából, forrás-ellenőrzött. Audit-forrás: ctas: Shortness of breath (4 | SOB - shortness of breath, in no distress)",
@@ -11946,7 +12014,8 @@
       "level": 1,
       "source": [
         {
-          "doc": "ctas"
+          "doc": "ctas",
+          "page": 355
         }
       ],
       "notes": "CTAS COT-2008 (Apneic spells in infants): »1 | Apneic episode on presentation«.",
@@ -11970,7 +12039,8 @@
       "level": 2,
       "source": [
         {
-          "doc": "ctas"
+          "doc": "ctas",
+          "page": 355
         }
       ],
       "notes": "CTAS COT-2008: »2 | Recent spell consistent with apnea or respiratory compromise«.",
@@ -11994,7 +12064,8 @@
       "level": 3,
       "source": [
         {
-          "doc": "ctas"
+          "doc": "ctas",
+          "page": 355
         }
       ],
       "notes": "CTAS COT-2008: »3 | History of spell consistent with apnea«.",
@@ -12013,7 +12084,8 @@
       "level": 4,
       "source": [
         {
-          "doc": "ctas"
+          "doc": "ctas",
+          "page": 151
         }
       ],
       "notes": "CTAS COT-2008 (Respiratory foreign body): »4 | Respiratory - foreign body, mild pain, appears in no distress«. Teljes elzáródás → globális súlyos-légzés → MSTR 1.",
@@ -12293,6 +12365,10 @@
       "source": [
         {
           "doc": "mstr"
+        },
+        {
+          "doc": "ctas",
+          "page": 57
         }
       ],
       "notes": "MSOTKE-MSTR munkacsoport hivatalos poszter, 'Felülvizsgált módosítók' tábla: »Nyelésképtelenség / nyelési zavar/ nehezítettség — Nyáladzás és stridor → MSTR 2«.",
@@ -12317,6 +12393,10 @@
       "source": [
         {
           "doc": "mstr"
+        },
+        {
+          "doc": "ctas",
+          "page": 57
         }
       ],
       "notes": "MSOTKE-MSTR munkacsoport hivatalos poszter, 'Felülvizsgált módosítók' tábla: »Nyelésképtelenség / nyelési zavar/ nehezítettség — Lehetséges idegen test → MSTR 3«. Megegyezik a korábbi alapszinttel (baseline_nyelesi_nehezitettseg_dysphagia) — itt explicit szabályként is rögzítve az átláthatóság kedvéért.",
@@ -12369,7 +12449,8 @@
       "level": 2,
       "source": [
         {
-          "doc": "ctas"
+          "doc": "ctas",
+          "page": 152
         }
       ],
       "notes": "CTAS COT-2008 Allergic reaction / Bite: »2 | Previous severe reaction«.",
@@ -12394,7 +12475,8 @@
       "level": 1,
       "source": [
         {
-          "doc": "ctas"
+          "doc": "ctas",
+          "page": 176
         }
       ],
       "notes": "CTAS COT-2008: folyamatos görcs → 1 (LOC-kritérium); delirium tremens életveszélyes.",
@@ -12418,7 +12500,8 @@
       "level": 2,
       "source": [
         {
-          "doc": "ctas"
+          "doc": "ctas",
+          "page": 176
         }
       ],
       "notes": "CTAS COT-2008 Substance withdrawal: »2 | Recent seizures, post ictal, agitated«.",
@@ -12442,7 +12525,12 @@
       "level": 2,
       "source": [
         {
-          "doc": "ctas"
+          "doc": "ctas",
+          "page": 136
+        },
+        {
+          "doc": "ctas",
+          "page": 137
         }
       ],
       "notes": "CTAS COT-2008 Back pain: »2 | Neuro-deficit +/- bowel bladder problems«.",
@@ -12467,7 +12555,8 @@
       "level": 2,
       "source": [
         {
-          "doc": "ctas"
+          "doc": "ctas",
+          "page": 128
         }
       ],
       "notes": "CTAS COT-2008 Visual disturbance: »2 | acute or abrupt change in vision«.",
@@ -12492,7 +12581,8 @@
       "level": 4,
       "source": [
         {
-          "doc": "ctas"
+          "doc": "ctas",
+          "page": 128
         }
       ],
       "notes": "CTAS COT-2008 Visual disturbance: »4 | chronic/gradual change in vision«.",
@@ -12550,7 +12640,8 @@
       "level": 2,
       "source": [
         {
-          "doc": "ctas"
+          "doc": "ctas",
+          "page": 112
         }
       ],
       "notes": "CTAS COT-2008 Head injury: »2 | New focal neurologic findings«.",
@@ -12653,7 +12744,8 @@
           "page": 25
         },
         {
-          "doc": "ctas"
+          "doc": "ctas",
+          "page": 109
         }
       ],
       "notes": "Tankönyv o.25 (MSTR 2 kritérium-lista): »Súlyos fejfájás (erős, hirtelen fellépő, 'még sohasem fájt így a fejem' jellegű)«. CTAS COT-2008 Headache (DIA 109): »2 | sudden, severe, worst ever«. Kollégák pilot-tesztje találta: a fejfájásnak eddig NULLA panasz-specifikus módosítója volt (mindig MSTR 5).",
@@ -12677,7 +12769,8 @@
       "level": 2,
       "source": [
         {
-          "doc": "ctas"
+          "doc": "ctas",
+          "page": 109
         }
       ],
       "notes": "CTAS COT-2008 Headache (DIA 109): »2 | visual acuity disturbance +/- eye pain«.",
@@ -12701,7 +12794,8 @@
       "level": 5,
       "source": [
         {
-          "doc": "ctas"
+          "doc": "ctas",
+          "page": 109
         }
       ],
       "notes": "CTAS COT-2008 Headache (DIA 109): »5 | Chronic or recurring headache«. Megegyezik a korábbi alapszinttel (baseline_fejfajas).",
@@ -13676,12 +13770,17 @@
         {
           "doc": "jegyzet",
           "page": 49
+        },
+        {
+          "doc": "ctas",
+          "page": 76
         }
       ],
       "notes": "Jegyzet 289. o.: a véres széklet/melena szintezés 'hasonló a Vérhányáshoz', ahol MSTR 2 = aktív friss piros vérzés. Jegyzet 269. o. gyermek eset: 4 éves, friss piros vért hány, súlyos beteg benyomás, vérzékenység-gyanú → MSTR 2. Jegyzet 49. o.: a 2. szint példái közt 'Vérhányás (ülő helyzetben szédül)'.",
       "conflicts": [],
       "csakPanaszok": [
-        "verhanyas"
+        "verhanyas",
+        "hanyas-hanyinger"
       ],
       "group": "secondary"
     },
@@ -14495,6 +14594,44 @@
         }
       ],
       "notes": "A cellulitis nem fix, hanem relatív módosító: a lokalizált bőrpír / fájdalom-alapú szintet egy fokkal sürgősebbre emeli. A jegyzet 145. és 100. oldala EGYMÁSSAL ÖSSZHANGBAN van (nem ellentmondás): 145. o. enyhe fájdalom, bőrpír MSTR 5 → cellulitis MSTR 4; 100. o. közepes fájdalom, bőrpír MSTR 4 → cellulitis MSTR 3. A fix MSTR 4 közepes fájdalmú betegnél alultriázsolna (helyesen MSTR 3), ezért a szintet a fájdalom-alapú kategóriától függően, egy fokkal feljebb kell megállapítani.",
+      "conflicts": [],
+      "csakPanaszok": [
+        "lokalizalt-duzzanat-borpir"
+      ],
+      "group": "secondary"
+    },
+    {
+      "id": "panasz_trauma_szem_fog_uro_22_kozepes",
+      "name": "Lokalizált duzzanat/bőrpír: lokalizált cellulitis és közepes fájdalom → MSTR 3",
+      "applies_to": "mind",
+      "condition_text": "Lokalizált cellulitis akut, perifériás, közepes (4-7) fájdalommal. A fájdalom szerinti MSTR 4-nél a cellulitis egy szinttel sürgősebb, ezért MSTR 3.",
+      "condition": [
+        {
+          "mezo": "borpirModosito",
+          "egyenlo": "lokalizalt_cellulitis"
+        },
+        {
+          "mezo": "fajdalomLokalizacio",
+          "egyenlo": "periferias"
+        },
+        {
+          "mezo": "fajdalomJelleg",
+          "egyenlo": "akut"
+        },
+        {
+          "mezo": "fajdalomPont",
+          "min": 4,
+          "max": 7
+        }
+      ],
+      "level": 3,
+      "source": [
+        {
+          "doc": "jegyzet",
+          "page": 100
+        }
+      ],
+      "notes": "A jegyzet 100. oldali esetpéldája. A 22. szabály leírása eddig is tartalmazta, de gépi feltétel nem tartozott hozzá (2026-12-16).",
       "conflicts": [],
       "csakPanaszok": [
         "lokalizalt-duzzanat-borpir"
@@ -22308,7 +22445,7 @@
       "condition": [
         {
           "mezo": "temp",
-          "min": 38
+          "nagyobb": 38.5
         },
         {
           "mezo": "gyermek",

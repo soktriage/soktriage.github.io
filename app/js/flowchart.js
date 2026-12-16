@@ -118,7 +118,7 @@
         if (t.statusz === 'tuzelt' && t.javasoltSzint != null) {
           vanTuzelt = true;
           const badge = el('span', 'fa-mini-szint', String(t.javasoltSzint));
-          badge.style.background = szintSzin(kb, t.javasoltSzint);
+          badge.style.background = szintSzin(kb, t.javasoltSzint); if (t.javasoltSzint === 3) badge.style.color = 'var(--l3on)';
           chip.appendChild(badge);
         }
         if (dontoIds[t.szabalyId]) chip.classList.add('fa-donto');
@@ -146,7 +146,7 @@
     const veg = el('div', 'fa-node fa-veg');
     if (eredmeny.szint != null) {
       const badge = el('div', 'fa-veg-badge', String(eredmeny.szint));
-      badge.style.background = szintSzin(kb, eredmeny.szint);
+      badge.style.background = szintSzin(kb, eredmeny.szint); if (eredmeny.szint === 3) badge.style.color = 'var(--l3on)';
       veg.appendChild(badge);
       veg.appendChild(el('div', 'fa-veg-nev', szintNev(kb, eredmeny.szint)));
       const dontok = el('div', 'fa-veg-dontok');

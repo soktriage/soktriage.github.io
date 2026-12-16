@@ -27,27 +27,34 @@
     return isNaN(n) ? null : n;
   }
 
+  // Az érték a címkével EGY SORBAN áll. Ha hiányzik, nem szabad a következő sorból venni számot.
+  const KOZ = '[ \\t\\u00a0:.]*';
+  const SZAM = '(\\d+(?:[.,]\\d+)?)(?![\\d.]*\\.\\d)';
+  function cimke(nev) { return new RegExp(nev + KOZ + SZAM, 'i'); }
   const MEZOK = [
-    { kulcs: 'hr',   minta: /HR\s*\(sz[ií]vfrekvencia\)\s+([\d.,]+)/i },
-    { kulcs: 'temp', minta: /H[őõo]m[ée]rs[ée]klet\s+([\d.,]+)/i },
-    { kulcs: 'sys',  minta: /\bSYS\s+([\d.,]+)/i },
-    { kulcs: 'dia',  minta: /\bDIA\s+([\d.,]+)/i },
-    { kulcs: 'map',  minta: /\bMAP\s+([\d.,]+)/i },
-    { kulcs: 'rr',   minta: /\bRESP\s+([\d.,]+)/i },
-    { kulcs: 'spo2', minta: /\bSPO2\s+([\d.,]+)/i },
-    { kulcs: 'gcsV', minta: /GCS\s+Verb[áa]lis\s+v[áa]lasz\s+([\d]+)/i },
-    { kulcs: 'gcsM', minta: /GCS\s+Motoros\s+valas?z?\s+([\d]+)/i },
-    { kulcs: 'gcsE', minta: /GCS\s+Szemnyitas?i?\s+valas?z?\s+([\d]+)/i },
+    { kulcs: 'hr',   minta: cimke('\\bHR(?:[ \\t]*\\([^)\\n]*\\))?') },
+    { kulcs: 'temp', minta: cimke('H.m[ée]rs[ée]klet') },
+    { kulcs: 'sys',  minta: cimke('\\bSYS') },
+    { kulcs: 'dia',  minta: cimke('\\bDIA') },
+    { kulcs: 'map',  minta: cimke('\\bMAP') },
+    { kulcs: 'rr',   minta: cimke('\\bRESP') },
+    { kulcs: 'spo2', minta: cimke('\\bSPO[2₂]') },
+    { kulcs: 'gcsV', minta: cimke('GCS[ \\t]+Verb.lis[ \\t]+v.lasz?') },
+    { kulcs: 'gcsM', minta: cimke('GCS[ \\t]+Motoros[ \\t]+v.lasz?') },
+    { kulcs: 'gcsE', minta: cimke('GCS[ \\t]+Szemnyit.si?[ \\t]+v.lasz?') },
   ];
+  const PAROS = /\bSYS[ \t]*\/[ \t]*DIA[ \t:.]*(\d{2,3})[ \t]*\/[ \t]*(\d{2,3})/i;   // „SYS/DIA 120/80” alak
 
+  const DATUM = '(\\d{4}[.-]\\s?\\d{2}[.-]\\s?\\d{2})';
   const AZONOSITOK = [
     { kulcs: 'kba',      minta: /KBA\.*\s*:?\s*(\d{8,12})/i },
     { kulcs: 'esetszam', minta: /Esetsz[áa]m\s*:?\s*(\d+)/i },
     { kulcs: 'taj',      minta: /TAJ\.*\s*:?\s*([\d-]{9,12})/i },
     { kulcs: 'nev',      minta: /Beteg neve\.*\s*:?\s*(.+?)(?:\s{2,}|$)/im },
-    { kulcs: 'szulDatum', minta: /Sz[üu]let[ée]si d[áa]tum\.*\s*:?\s*(\d{4}\.\d{2}\.\d{2})/i },
-    { kulcs: 'vizsgalatDatum', minta: /Vizsg[áa]lat d[áa]tuma\s*:?\s*(\d{4}\.\d{2}\.\d{2}\.?\s*\d{2}:\d{2})/i },
+    { kulcs: 'szulDatum', minta: new RegExp('Sz[üu]let[ée]si d[áa]tum\\.*\\s*:?\\s*' + DATUM, 'i') },
+    { kulcs: 'vizsgalatDatum', minta: new RegExp('Vizsg[áa]lat d[áa]tuma\\.*\\s*:?\\s*' + DATUM, 'i') },
   ];
+  function datumReszek(s) { return String(s).split(/[.-]\s?/).map(Number); }   // [éééé, hh, nn]
 
   /**
    * @param {string} szoveg — a beillesztett lelet-szöveg
@@ -58,11 +65,17 @@
     const azonositok = {};
     const talalatok = [];
     const hianyzok = [];
+    const tobbszoros = [];   // ugyanaz a paraméter többször, eltérő értékkel
 
     for (const m of MEZOK) {
-      const t = szoveg.match(m.minta);
-      if (t) { parameterek[m.kulcs] = szam(t[1]); talalatok.push(m.kulcs); }
-      else hianyzok.push(m.kulcs);
+      const mind = (szoveg.match(new RegExp(m.minta.source, 'gi')) || []).map(function (x) { return szam(x.match(m.minta)[1]); });
+      const paros = szoveg.match(PAROS);
+      if (paros && m.kulcs === 'sys') mind.splice(0, mind.length, szam(paros[1]));
+      if (paros && m.kulcs === 'dia') mind.splice(0, mind.length, szam(paros[2]));
+      const ervenyes = mind.filter(function (x) { return x > 0; });   // a 0 lecsúszott érzékelő vagy üres mező, nem mérés
+      if (!ervenyes.length) { hianyzok.push(m.kulcs); continue; }
+      parameterek[m.kulcs] = ervenyes[0]; talalatok.push(m.kulcs);
+      if (ervenyes.some(function (x) { return x !== ervenyes[0]; })) tobbszoros.push(m.kulcs);
     }
     for (const a of AZONOSITOK) {
       const t = szoveg.match(a.minta);
@@ -70,11 +83,11 @@
     }
     // Életkor a születési dátumból, ha van vizsgálati dátum is (különben mai nap).
     if (azonositok.szulDatum) {
-      const sz = azonositok.szulDatum.split('.').map(Number); // [éééé, hh, nn]
+      const sz = datumReszek(azonositok.szulDatum);
       let ref = new Date();
       if (azonositok.vizsgalatDatum) {
-        const v = azonositok.vizsgalatDatum.match(/(\d{4})\.(\d{2})\.(\d{2})/);
-        if (v) ref = new Date(+v[1], +v[2] - 1, +v[3]);
+        const v = datumReszek(azonositok.vizsgalatDatum);
+        ref = new Date(v[0], v[1] - 1, v[2]);
       }
       if (sz.length >= 3 && !isNaN(sz[0])) {
         let kor = ref.getFullYear() - sz[0];
@@ -90,7 +103,7 @@
         }
       }
     }
-    return { parameterek: parameterek, azonositok: azonositok, talalatok: talalatok, hianyzok: hianyzok };
+    return { parameterek: parameterek, azonositok: azonositok, talalatok: talalatok, hianyzok: hianyzok, tobbszoros: tobbszoros };
   }
 
   const api = { leletFeldolgoz: leletFeldolgoz };

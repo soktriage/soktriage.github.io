@@ -3,11 +3,11 @@
 
 :root{
   --l1:#C0392B;--l1b:#FDF2F2;--l1s:#FADBD8;--l1t:#7B241C;
-  --l2:#D35400;--l2b:#FEF5EC;--l2s:#FAD7A0;--l2t:#7E5109;
-  --l3:#B7950B;--l3b:#FEFCE8;--l3s:#F9E79F;--l3t:#7D6608;
-  --l4:#1E8449;--l4b:#EAFAF1;--l4s:#A9DFBF;--l4t:#196F3D;
+  --l2:#C44E00;--l2b:#FEF5EC;--l2s:#FAD7A0;--l2t:#7E5109;
+  --l3:#8C7108;--l3f:#F2C511;--l3on:#1B2340;--l3b:#FEFCE8;--l3s:#F9E79F;--l3t:#6B5605;
+  --l4:#1E8449;--l4b:#EAFAF1;--l4s:#A9DFBF;--l4t:#145A32;
   --l5:#1A5276;--l5b:#EBF5FB;--l5s:#A9CCE3;--l5t:#1A5276;
-  --bg:#F4F6FA;--card:#FFF;--text:#1E2438;--muted:#6B7385;
+  --bg:#F4F6FA;--card:#FFF;--text:#1E2438;--muted:#5A6275;
   --border:#E4E7EF;--accent:#232F61;--accent-bg:#EDEFF6;
   --gold:#B3A16E;--accent2:#008BD2;--hover-bg:#F3F4FA;
 }
@@ -55,7 +55,7 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:3px;backgroun
 /* Állandó súlyossági bal színcsík (MSTR-szint) — egy pillantással olvasható, negatív(zöld)→súlyos(piros) */
 .opt-lv1{border-left:5px solid var(--l1)}.opt-lv1:hover{background:var(--l1b)}.opt-lv1.sel{border-color:var(--l1);border-left-width:5px;background:var(--l1b)}
 .opt-lv2{border-left:5px solid var(--l2)}.opt-lv2:hover{background:var(--l2b)}.opt-lv2.sel{border-color:var(--l2);border-left-width:5px;background:var(--l2b)}
-.opt-lv3{border-left:5px solid var(--l3)}.opt-lv3:hover{background:var(--l3b)}.opt-lv3.sel{border-color:var(--l3);border-left-width:5px;background:var(--l3b)}
+.opt-lv3{border-left:5px solid var(--l3f)}.opt-lv3:hover{background:var(--l3b)}.opt-lv3.sel{border-color:var(--l3);border-left-width:5px;background:var(--l3b)}
 .opt-lv4{border-left:5px solid var(--l4)}.opt-lv4:hover{background:var(--l4b)}.opt-lv4.sel{border-color:var(--l4);border-left-width:5px;background:var(--l4b)}
 .opt-lv5{border-left:5px solid var(--l5)}.opt-lv5:hover{background:var(--l5b)}.opt-lv5.sel{border-color:var(--l5);border-left-width:5px;background:var(--l5b)}
 
@@ -111,7 +111,7 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:3px;backgroun
 .vnum:hover{transform:translateY(-2px)}
 .vnum.sel{color:#fff}
 .vn0{color:var(--l4);border-color:var(--l4s)}.vn0.sel{background:var(--l4)}
-.vn1{color:var(--l3);border-color:var(--l3s)}.vn1.sel{background:var(--l3)}
+.vn1{color:var(--l3);border-color:var(--l3s)}.vn1.sel{background:var(--l3f);color:var(--l3on)}
 .vn2{color:var(--l2);border-color:var(--l2s)}.vn2.sel{background:var(--l2)}
 
 /* Lelet-beillesztés */
@@ -184,7 +184,7 @@ details.detour-wrap[open]>summary::before{content:'▾ '}
 .fa-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);border-radius:999px;background:#fff;padding:4px 9px;font-size:12px;cursor:pointer;color:var(--text);text-align:left}
 .fa-chip:hover{border-color:var(--accent)}
 .fa-ikon{font-size:11px;width:13px;text-align:center}
-.fa-tuzelt{border-color:var(--l4);background:var(--l4b)}.fa-tuzelt .fa-ikon{color:var(--l4);font-weight:800}
+.fa-tuzelt{border-color:var(--l4);background:var(--l4b)}.fa-tuzelt .fa-ikon{color:var(--l4t);font-weight:800}
 .fa-nem_teljesult{opacity:.6}
 .fa-nincs_adat{border-style:dashed;border-color:var(--l3)}.fa-nincs_adat .fa-ikon{color:var(--l3t);font-weight:800}
 .fa-nem_alkalmazhato{opacity:.38;border-style:dotted}
@@ -210,7 +210,7 @@ details.detour-wrap[open]>summary::before{content:'▾ '}
 .adat-tabla{width:100%;border-collapse:collapse;font-size:13px}
 .adat-tabla td{border-bottom:1px solid #edf1f5;padding:4px 6px}.adat-tabla td:first-child{color:var(--muted)}
 .hianyzo-ertek{color:var(--l1);font-weight:700}
-.reszlet-bezar{float:right;background:none;border:0;font-size:20px;cursor:pointer;color:var(--muted)}
+.reszlet-bezar{float:right;min-width:36px;min-height:36px;background:none;border:0;font-size:20px;cursor:pointer;color:var(--muted)}
 
 .footnote{font-size:11.5px;color:var(--muted);margin-top:20px;line-height:1.5;text-align:center}
 /* Deriváció-javaslat kiemelése */
@@ -264,8 +264,8 @@ details.detour-wrap[open]>summary::before{content:'▾ '}
 
 .inf-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
 .inf-chip{border:1.5px solid var(--border);background:#fff;color:var(--text);border-radius:20px;padding:9px 14px;font-size:13px;font-family:inherit;cursor:pointer;min-height:40px;transition:all .12s}
-.inf-chip:hover{border-color:#B7950B}
-.inf-chip.on{background:#FEF9E7;border-color:#B7950B;color:#7D6608;font-weight:700}
+.inf-chip:hover{border-color:#8C7108}
+.inf-chip.on{background:#FEF9E7;border-color:#8C7108;color:#7D6608;font-weight:700}
 
 /* Ápoló gyors-választó chipek */
 .staff-chipsor{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px}
@@ -284,6 +284,7 @@ details.detour-wrap[open]>summary::before{content:'▾ '}
 
 /* Nyomtatás: csak az eredmény-kártya tartalma */
 @media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}   /* a szint háttere nélkül a fehér szám nem látszana */
   .hdr,.prog-wrap,.crumbs,.parkolt-sav,.torlodas-sav,#crit-banner,.nav-row,.no-print,.detour-wrap summary::before{display:none !important}
   body{background:#fff}
   .card{box-shadow:none;border:1px solid #ccc}
@@ -380,7 +381,7 @@ details.detour-wrap[open]>summary::before{content:'▾ '}
 .race-total.magas .race-total-desc{color:var(--l1t)}
 .tetra-toggle{border:1.5px solid var(--border);background:#fff;color:var(--muted);border-radius:20px;padding:9px 15px;font-family:inherit;font-size:13px;cursor:pointer;min-height:40px;transition:all .12s}
 .tetra-toggle:hover{border-color:var(--accent)}
-.tetra-toggle.on{border-color:#B7950B;background:#FEF9E7;color:#7D6608;font-weight:700}
+.tetra-toggle.on{border-color:#8C7108;background:#FEF9E7;color:#7D6608;font-weight:700}
 .tetra-toggle.on::before{content:'✓ '}
 
 /* Betegút / diszpozíció */
@@ -559,3 +560,8 @@ details.detour-wrap[open]>summary::before{content:'▾ '}
 }
 .torl-emlekezteto .ico { width: 14px; height: 14px; flex: 0 0 auto; }
 .cat-hu{font-size:11px;color:var(--muted);margin-top:1px;line-height:1.3}
+
+/* Érintési célméret és a hibaüzenet olvashatósága (v145) */
+.btn-hdr{min-height:36px}
+.parkolt-x{min-width:34px;min-height:34px}
+.fa-chip{min-height:32px}
