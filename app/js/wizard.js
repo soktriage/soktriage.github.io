@@ -2002,6 +2002,24 @@
     return false;
   }
 
+  // Az app változatszáma: az összegzésbe is bekerül, hogy utólag látszódjon, melyik változat sorolt be.
+  // Kiadáskor az index.html ?v= számával együtt léptetendő.
+  var APP_VERZIO = '144';
+
+  // Az app SAJÁT szabályai: a mérési sávok a tankönyv MEWS-táblájából valók (86. o.), de azt,
+  // hogy egy sáv melyik MSTR-szintet adja, az app határozza meg, nem az MSTR.
+  var SAJAT_SZABALY = ['esc_objektiv_vital_pontszam',
+    'esc_rr_felnott_sulyos', 'esc_rr_felnott_kozepes_magas', 'esc_rr_felnott_bradypnoe',
+    'esc_hr_felnott_sulyos', 'esc_hr_felnott_kozepes_magas', 'esc_hr_felnott_bradycardia',
+    'esc_sbp_felnott_sulyos', 'esc_sbp_felnott_kozepes', 'esc_temp_hipotermia'];
+  function sajatSzabaly(d) { return SAJAT_SZABALY.indexOf(d.szabalyId || d.id) >= 0; }
+  // Igaz, ha a szintet KIZÁRÓLAG saját szabály adta (forrás szerinti szabály nem jutott ugyanoda).
+  function csakSajatDontott(er) {
+    var d = er.dontoSzabalyok || [];
+    return d.length > 0 && d.every(sajatSzabaly);
+  }
+  var SAJAT_MEGJEGYZES = 'Ezt a szintet az app saját szabálya adta a mért értékek alapján, nem az MSTR.';
+
   function osszegzoSzoveg(er) {
     var so = [];
     var d = new Date();
@@ -2037,12 +2055,14 @@
       (er.dontoSzabalyok || []).forEach(function (dsz) {
         so.push('Döntő szabály: ' + dsz.nev + ' [' + Folyamatabra.forrasSzoveg(dsz.forras) + ']');
       });
+      if (csakSajatDontott(er)) so.push('Megjegyzés: ' + SAJAT_MEGJEGYZES);
     } else {
       so.push('BESOROLÁS: nincs automatikus javaslat — kézi döntés szükséges.');
     }
     var inf = MODUL.infekcio ? infekcioOsszegzes() : null;
     if (inf) so.push('IZOLÁCIÓS IGÉNY: ' + inf.tipus.join(' + ') + ' — PPE/elhelyezés: ' + inf.ppe.join(' · '));
     if (MODUL.ertekleltar && zavartTudatE()) so.push('ÉRTÉKLELTÁR SZÜKSÉGES: zavart tudatállapot / GCS < 14 — a beteg vagyontárgyainak listázása.');
+    so.push('App: v' + APP_VERZIO);
     return so.join('\n');
   }
   function vagolapra(szoveg, gomb) {
@@ -2079,6 +2099,7 @@
         var src = f.length ? ' <span class="reason-src">' + Folyamatabra.forrasSzoveg(f.slice(0, 2)) + (f.length > 2 ? ' + ' + (f.length - 2) + ' további forrás' : '') + '</span>' : '';
         return d.nev + src;
       }).join('; ');
+      if (csakSajatDontott(er)) reason.appendChild(el('div', 'reason-src', SAJAT_MEGJEGYZES));
       colA.appendChild(reason);
       // dokumentáció: összegzés vágólapra (MedSolba illeszthető) + nyomtatás
       var dok = el('div', 'nav-row'); dok.style.marginTop = '4px'; dok.classList.add('no-print');
