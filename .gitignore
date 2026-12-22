@@ -5,3 +5,11 @@ munka/pages_tk/
 *.mhtml
 # szerkesztői zaj
 .DS_Store
+
+# belső munkajegyzetek: csak helyben, a nyilvános repóba nem valók
+FOLYTATAS.md
+ATADASI_CSOMAG_OLVASS_EL.md
+ONBOARDING.md
+app/INTEGRACIO.md
+munka/
+*.docx

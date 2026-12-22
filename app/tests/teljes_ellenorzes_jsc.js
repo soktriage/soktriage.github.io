@@ -176,7 +176,7 @@ blokk('12. Több információ sosem enyhít (5 000 beteg, minden lehetséges vá
 
 blokk('13. MedSol-lelet olvasása', function (all) {
   function p(t) { return LP.leletFeldolgoz(t); }
-  var minta = 'KBA.....: 00000000000\nBeteg neve........: Minta Beteg   Esetszám: 1\nSzületési dátum...: 1944.01.01      TAJ.....: 000-000-000\nVizsgálat dátuma: 2026.07.19 06:03\nEredmény:\nHR (szívfrekvencia)      71    / perc\nHõmérséklet              35,0  Celsius\nSYS   193   Hgmm\nDIA   66    Hgmm\nMAP   109   Hgmm\nRESP  18    / perc\nSPO2  96    %\nGCS Verbális válasz      5\nGCS Motoros válasz       6\nGCS Szemnyitási válasz   4';
+  var minta = 'KBA.....: 00000000000\nBeteg neve........: Minta Beteg   Esetszám: 1\nSzületési dátum...: 1944.01.01      TAJ.....: 000-000-000\nVizsgálat dátuma: 2026.01.01 00:00\nEredmény:\nHR (szívfrekvencia)      71    / perc\nHõmérséklet              35,0  Celsius\nSYS   193   Hgmm\nDIA   66    Hgmm\nMAP   109   Hgmm\nRESP  18    / perc\nSPO2  96    %\nGCS Verbális válasz      5\nGCS Motoros válasz       6\nGCS Szemnyitási válasz   4';
   var e = p(minta), x = e.parameterek;
   all(JSON.stringify([x.hr, x.temp, x.sys, x.dia, x.map, x.rr, x.spo2, x.gcsV, x.gcsM, x.gcsE]) === '[71,35,193,66,109,18,96,5,6,4]', 'mintalelet ' + JSON.stringify(x));
   all(e.azonositok.eletkorEv === 82, 'életkor ' + e.azonositok.eletkorEv);
