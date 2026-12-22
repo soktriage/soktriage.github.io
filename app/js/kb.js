@@ -21,7 +21,7 @@
     "counts": {
       "levels": 5,
       "complaints": 163,
-      "rules": 416,
+      "rules": 420,
       "vitalBands": 2,
       "processRules": 39,
       "reference": 45,
@@ -6924,7 +6924,8 @@
       "notes": "",
       "conflicts": [],
       "csakPanaszok": [
-        "hypothermia"
+        "hypothermia",
+        "fulladaskozeli-allapot"
       ],
       "group": "secondary"
     },
@@ -6954,7 +6955,8 @@
       "notes": "",
       "conflicts": [],
       "csakPanaszok": [
-        "hypothermia"
+        "hypothermia",
+        "fulladaskozeli-allapot"
       ],
       "group": "secondary"
     },
@@ -12463,9 +12465,9 @@
     },
     {
       "id": "esc_megvonas_gorcs",
-      "name": "Megvonás: zajló görcs / delirium tremens → MSTR 1",
+      "name": "Megvonás: zajló görcs → MSTR 1",
       "applies_to": "mind",
-      "condition_text": "Zajló görcs vagy delirium tremens azonnali, MSTR 1 ellátást igényel.",
+      "condition_text": "Zajló görcs azonnali, MSTR 1 ellátást igényel.",
       "condition": [
         {
           "mezo": "megvonasSulyossag",
@@ -12479,7 +12481,32 @@
           "page": 176
         }
       ],
-      "notes": "CTAS COT-2008: folyamatos görcs → 1 (LOC-kritérium); delirium tremens életveszélyes.",
+      "notes": "CTAS COT-2008 DIA 176: »1 | Actively seizing«.",
+      "conflicts": [],
+      "csakPanaszok": [
+        "megvonasi-tunetek"
+      ],
+      "group": "secondary"
+    },
+    {
+      "id": "esc_megvonas_delirium_tremens",
+      "name": "Megvonás: delirium tremens → MSTR 1",
+      "applies_to": "mind",
+      "condition_text": "Delirium tremens, zajló görcs nélkül is MSTR 1.",
+      "condition": [
+        {
+          "mezo": "megvonasSulyossag",
+          "egyenlo": "delirium_tremens"
+        }
+      ],
+      "level": 1,
+      "source": [
+        {
+          "doc": "ctas",
+          "page": 176
+        }
+      ],
+      "notes": "AZ APP SAJÁT SZABÁLYA (2026-12-22, v147): a CTAS DIA 176 1-es szinten csak a zajló görcsöt nevezi meg, a delirium tremensre egyik forrás sem ad szintet. A szigorúbb szint a „bizonytalanság esetén felfelé” elv szerint maradt (tankönyv 96. o.).",
       "conflicts": [],
       "csakPanaszok": [
         "megvonasi-tunetek"
@@ -15169,9 +15196,9 @@
     },
     {
       "id": "esc_sbp_felnott_kozepes",
-      "name": "Szisztolés vérnyomás 71-80 Hgmm  → önmagában legalább MSTR 3 — minden életkorban",
+      "name": "Szisztolés vérnyomás 71-80 Hgmm  → önmagában legalább MSTR 2 — minden életkorban",
       "applies_to": "mind",
-      "condition_text": "Szisztolés vérnyomás 71-80 Hgmm önmagában legalább MSTR 3-at (potenciálisan instabil) indokol.",
+      "condition_text": "Szisztolés vérnyomás 71-80 Hgmm önmagában legalább MSTR 2-t (hemodinamikai instabilitás) indokol.",
       "condition": [
         {
           "mezo": "sys",
@@ -15179,15 +15206,19 @@
           "max": 80
         }
       ],
-      "level": 3,
+      "level": 2,
       "source": [
         {
           "doc": "tankonyv",
-          "page": 86
+          "page": 33
+        },
+        {
+          "doc": "jegyzet",
+          "page": 82
         },
         {
           "doc": "tankonyv",
-          "page": 33
+          "page": 86
         },
         {
           "doc": "jegyzet",
@@ -15206,7 +15237,7 @@
           "page": 96
         }
       ],
-      "notes": "MEWS 2-pontos SBP-sáv. Ez a szabály pontosan lefedi Ádám másik konkrét példáját (sys=80 önmagában) — előtte MSTR5-ön maradt, most MSTR3 a padló. Ld. esc_sbp_felnott_sulyos jegyzete. KORHATÁR (2026-09-18): 18 helyett 16 évtől érvényes, a gyermekgyógyászati irányelvek 16 éves korig alkalmazhatók kijelentés (jegyzet 191. o.) ÉRTELMEZÉSE alapján — a forrás a sávtáblára külön korhatárt nem mond ki, ezt a projekt döntötte el, és a felület ki is mondja. Enélkül a 17 és a 18 éves beteg ugyanarra a mért értékre két kategóriányit eltérő szintet kapott. HATÓKÖR-BŐVÍTÉS MINDEN KORRA (2026-09-18, adverzáriális lektor). Korábban ez a padló felnőttre korlátozódott, mert a forrás gyermekre nem ad számszerű vérnyomás-küszöböt. A következmény viszont nem semleges volt, hanem MEGNYUGTATÓ: a 8 éves, tompa hasi sérüléssel és 60 Hgmm-rel érkező gyermek MSTR 4-et („kevésbé sürgős”) kapott, a hasmenéses 55 Hgmm-es pedig MSTR 5-öt. A forrás azt mondja ki, hogy gyermeknél a vérnyomás KÉSŐI jel — vagyis a NORMÁLIS érték ne nyugtasson meg; ebből nem következik, hogy az ALACSONY értéket figyelmen kívül kell hagyni. Ellenkezőleg: a forrás a hipotenziót a „Sokk → MSTR 1” jelei közt sorolja fel, és kimondja, hogy a bradycardia és a hipotenzió már a fenyegető keringésmegállást jelzi (tankönyv 65-66. o.), valamint hogy bizonytalanság esetén FELFELÉ kell triázsolni (tankönyv 96. o.). A küszöbérték maga továbbra is a felnőtt MEWS-táblából származik (tankönyv 86. o.) — ezt a felület KIMONDJA, nem hallgatja el. Csecsemőnél ez FÖLÉ-triázsolhat (az újszülött élettani szisztolés értéke 60-70 Hgmm körül van); ez tudatosan vállalt, a forrás által előírt irány.",
+      "notes": "SZINT-JAVÍTÁS (2026-12-22, v147): 3 → 2. A tankönyv 33. o. az indokolatlanul alacsony vérnyomást a hemodinamikai instabilitás (MSTR 2) jelei közt sorolja fel, MSTR 3-at pedig csak a normál tartományon belüli értékre ad. A 80 Hgmm-es számhatár továbbra is a MEWS-táblából való (86. o.). MEWS 2-pontos SBP-sáv. Ez a szabály pontosan lefedi Ádám másik konkrét példáját (sys=80 önmagában) — előtte MSTR5-ön maradt, most MSTR3 a padló. Ld. esc_sbp_felnott_sulyos jegyzete. KORHATÁR (2026-09-18): 18 helyett 16 évtől érvényes, a gyermekgyógyászati irányelvek 16 éves korig alkalmazhatók kijelentés (jegyzet 191. o.) ÉRTELMEZÉSE alapján — a forrás a sávtáblára külön korhatárt nem mond ki, ezt a projekt döntötte el, és a felület ki is mondja. Enélkül a 17 és a 18 éves beteg ugyanarra a mért értékre két kategóriányit eltérő szintet kapott. HATÓKÖR-BŐVÍTÉS MINDEN KORRA (2026-09-18, adverzáriális lektor). Korábban ez a padló felnőttre korlátozódott, mert a forrás gyermekre nem ad számszerű vérnyomás-küszöböt. A következmény viszont nem semleges volt, hanem MEGNYUGTATÓ: a 8 éves, tompa hasi sérüléssel és 60 Hgmm-rel érkező gyermek MSTR 4-et („kevésbé sürgős”) kapott, a hasmenéses 55 Hgmm-es pedig MSTR 5-öt. A forrás azt mondja ki, hogy gyermeknél a vérnyomás KÉSŐI jel — vagyis a NORMÁLIS érték ne nyugtasson meg; ebből nem következik, hogy az ALACSONY értéket figyelmen kívül kell hagyni. Ellenkezőleg: a forrás a hipotenziót a „Sokk → MSTR 1” jelei közt sorolja fel, és kimondja, hogy a bradycardia és a hipotenzió már a fenyegető keringésmegállást jelzi (tankönyv 65-66. o.), valamint hogy bizonytalanság esetén FELFELÉ kell triázsolni (tankönyv 96. o.). A küszöbérték maga továbbra is a felnőtt MEWS-táblából származik (tankönyv 86. o.) — ezt a felület KIMONDJA, nem hallgatja el. Csecsemőnél ez FÖLÉ-triázsolhat (az újszülött élettani szisztolés értéke 60-70 Hgmm körül van); ez tudatosan vállalt, a forrás által előírt irány.",
       "conflicts": [],
       "group": "secondary"
     },
@@ -15342,7 +15373,7 @@
         },
         {
           "mezo": "temp",
-          "nagyobb": 38
+          "min": 38
         }
       ],
       "level": 2,
@@ -15350,9 +15381,111 @@
         {
           "doc": "jegyzet",
           "page": 86
+        },
+        {
+          "doc": "tankonyv",
+          "page": 35
         }
       ],
-      "notes": "A forrás immunszuppresszív-listája szó szerint tartalmazza a „75 év feletti életkor” tételt a daganatos betegség, a szteroid/kemoterápia, a HIV és a súlyos alapbetegség mellett. A projekt korábbi munkanaplója tévesen azt rögzítette, hogy az „idős = immunszupprimált” megfeleltetés nincs a forrásban — a jegyzet 86. oldala cáfolja. E szabály nélkül a legsérülékenyebb csoport lázas betege a panasz alapszintjén maradt (pl. 80 éves, 38,5 °C, jó általános állapot → MSTR 4). ELLENŐRZÉS: a forrás VAGY-kapcsolatú felsorolásának többi tagja már lefedett — a közepes légzési disztresszt a nehezlegzesFok számított mezőn át az elsodleges_felnott_03 (MSTR 2), a hemodinamikai instabilitást az elsodleges_felnott_08 (MSTR 2) adja. Ezért csak az eddig hiányzó életkori tag került be új szabályként, hogy a szabálykészlet ne duzzadjon redundáns tételekkel.",
+      "notes": "2026-12-22 (v147): pontosan 38,0 °C is láz, a tankönyv 35. oldali meghatározása szerint („38 °C, vagy annál magasabb”), egységesen a küllem szerinti szabályokkal. A forrás immunszuppresszív-listája szó szerint tartalmazza a „75 év feletti életkor” tételt a daganatos betegség, a szteroid/kemoterápia, a HIV és a súlyos alapbetegség mellett. A projekt korábbi munkanaplója tévesen azt rögzítette, hogy az „idős = immunszupprimált” megfeleltetés nincs a forrásban — a jegyzet 86. oldala cáfolja. E szabály nélkül a legsérülékenyebb csoport lázas betege a panasz alapszintjén maradt (pl. 80 éves, 38,5 °C, jó általános állapot → MSTR 4). ELLENŐRZÉS: a forrás VAGY-kapcsolatú felsorolásának többi tagja már lefedett — a közepes légzési disztresszt a nehezlegzesFok számított mezőn át az elsodleges_felnott_03 (MSTR 2), a hemodinamikai instabilitást az elsodleges_felnott_08 (MSTR 2) adja. Ezért csak az eddig hiányzó életkori tag került be új szabályként, hogy a szabálykészlet ne duzzadjon redundáns tételekkel.",
+      "conflicts": [],
+      "group": "secondary"
+    },
+    {
+      "id": "esc_hipertenzio_sys_barmely_panasz",
+      "name": "Szisztolés vérnyomás >220 Hgmm, bármely panasznál → legalább MSTR 3",
+      "applies_to": "mind",
+      "condition_text": "Felnőttnél 220 Hgmm feletti szisztolés vérnyomás tünet nélkül is, bármely vezető panasznál legalább MSTR 3.",
+      "condition": [
+        {
+          "mezo": "eletkorEv",
+          "min": 16
+        },
+        {
+          "mezo": "sys",
+          "min": 221
+        }
+      ],
+      "level": 3,
+      "source": [
+        {
+          "doc": "tankonyv",
+          "page": 79
+        },
+        {
+          "doc": "jegyzet",
+          "page": 100
+        },
+        {
+          "doc": "tankonyv",
+          "page": 46
+        }
+      ],
+      "notes": "Tankönyv 79. o. példája: bokasérülés (MSTR 4) + 230/120 Hgmm tünet nélkül → MSTR 3. Társuló tünettel MSTR 2 (46. o.), erre külön figyelmeztetés szól.",
+      "conflicts": [],
+      "group": "secondary"
+    },
+    {
+      "id": "esc_hipertenzio_dia_barmely_panasz",
+      "name": "Diasztolés vérnyomás >130 Hgmm, bármely panasznál → legalább MSTR 3",
+      "applies_to": "mind",
+      "condition_text": "Felnőttnél 130 Hgmm feletti diasztolés vérnyomás tünet nélkül is, bármely vezető panasznál legalább MSTR 3.",
+      "condition": [
+        {
+          "mezo": "eletkorEv",
+          "min": 16
+        },
+        {
+          "mezo": "dia",
+          "min": 131
+        }
+      ],
+      "level": 3,
+      "source": [
+        {
+          "doc": "tankonyv",
+          "page": 46
+        },
+        {
+          "doc": "jegyzet",
+          "page": 100
+        },
+        {
+          "doc": "tankonyv",
+          "page": 79
+        }
+      ],
+      "notes": "A szisztolés ág párja, a forrás a két feltételt VAGY-kapcsolatban adja.",
+      "conflicts": [],
+      "group": "secondary"
+    },
+    {
+      "id": "esc_testho_32_alatt",
+      "name": "Mért testhőmérséklet <32 °C → legalább MSTR 2",
+      "applies_to": "mind",
+      "condition_text": "32 °C alatti mért testhőmérséklet, ha külön maghőmérséklet nincs megadva, legalább MSTR 2.",
+      "condition": [
+        {
+          "mezo": "temp",
+          "kisebb": 32
+        },
+        {
+          "mezo": "maghomerseklet",
+          "vanErtek": false
+        }
+      ],
+      "level": 2,
+      "source": [
+        {
+          "doc": "tankonyv",
+          "page": 79
+        },
+        {
+          "doc": "ctas",
+          "page": 68
+        }
+      ],
+      "notes": "A forrás táblája maghőmérsékletre szól. Ha csak a vitálparaméterek közti testhő van kitöltve, eddig a 28 °C is MSTR 3 maradt. A megadott maghőmérséklet elsőbbséget élvez.",
       "conflicts": [],
       "group": "secondary"
     }
@@ -18988,6 +19121,7 @@
       "step": 0.1,
       "help": "Hideg ártalomnál: <32°C = MSTR 2, 32-35°C = MSTR 3, >35°C fagyás nélkül normál vitálisokkal = MSTR 4. <32°C-nál invazív melegítés.",
       "csakPanaszok": [
+        "fulladaskozeli-allapot",
         "hypothermia"
       ],
       "pediatricOnly": false
@@ -19615,7 +19749,11 @@
       "options": [
         {
           "value": "zajlo_gorcs_dt",
-          "label": "Zajló görcs / delirium tremens (MSTR 1)"
+          "label": "Zajló görcs (MSTR 1)"
+        },
+        {
+          "value": "delirium_tremens",
+          "label": "Delirium tremens, zajló görcs nélkül (MSTR 1)"
         },
         {
           "value": "kozelmultbeli_gorcs_agitalt",
@@ -22357,7 +22495,7 @@
           "vanErtek": true
         }
       ],
-      "szoveg": "GYERMEK — a vérnyomás itt NEM megnyugtató adat. A forrás szerint a gyermek a normál vitális paramétereket és a normál vérnyomást egy hirtelen bekövetkező állapotromlásig megtartja, amely sokkban végződik; a tachycardia a korai válasz, a bradycardia és a hipotenzió KÉSŐBB alakul ki, és már a fenyegető keringésmegállást jelzi (tankönyv 65-66., 83. o.). TEHÁT: a NORMÁLIS vérnyomás önmagában semmit nem zár ki — a besorolást a keringés klinikai képe adja, ezért töltse ki a „Hemodinamikai státusz (C)” kérdést (sokk → MSTR 1, instabilitás → MSTR 2, minden korban). Ha jelentős volumenvesztés, belső vérzés vagy szívbetegség gyanúja merül fel, a gyermeket NE várakoztassa, a mért vérnyomástól függetlenül. AZ ALACSONY vérnyomás viszont ad padlót (≤70 Hgmm → legalább MSTR 2, 71-80 Hgmm → legalább MSTR 3): FIGYELEM, ez a küszöb a FELNŐTT referenciatáblából származik (tankönyv 86. o.), mert a forrás gyermekre számszerű vérnyomás-küszöböt sehol nem ad meg — a 98. oldal grafikonja gyermekkori HIPERTÓNIA-görbe, alsó határt nem tartalmaz. Csecsemőnél ez fölé-triázsolhat; ez tudatosan vállalt, a forrás „bizonytalanság esetén triázsoljon felfelé” elve szerint.",
+      "szoveg": "GYERMEK — a vérnyomás itt NEM megnyugtató adat. A forrás szerint a gyermek a normál vitális paramétereket és a normál vérnyomást egy hirtelen bekövetkező állapotromlásig megtartja, amely sokkban végződik; a tachycardia a korai válasz, a bradycardia és a hipotenzió KÉSŐBB alakul ki, és már a fenyegető keringésmegállást jelzi (tankönyv 65-66., 83. o.). TEHÁT: a NORMÁLIS vérnyomás önmagában semmit nem zár ki — a besorolást a keringés klinikai képe adja, ezért töltse ki a „Hemodinamikai státusz (C)” kérdést (sokk → MSTR 1, instabilitás → MSTR 2, minden korban). Ha jelentős volumenvesztés, belső vérzés vagy szívbetegség gyanúja merül fel, a gyermeket NE várakoztassa, a mért vérnyomástól függetlenül. AZ ALACSONY vérnyomás viszont ad padlót (≤80 Hgmm → legalább MSTR 2): FIGYELEM, ez a küszöb a FELNŐTT referenciatáblából származik (tankönyv 86. o.), mert a forrás gyermekre számszerű vérnyomás-küszöböt sehol nem ad meg — a 98. oldal grafikonja gyermekkori HIPERTÓNIA-görbe, alsó határt nem tartalmaz. Csecsemőnél ez fölé-triázsolhat; ez tudatosan vállalt, a forrás „bizonytalanság esetén triázsoljon felfelé” elve szerint.",
       "source": [
         {
           "doc": "tankonyv",
@@ -22494,6 +22632,90 @@
         {
           "doc": "tankonyv",
           "page": 97
+        }
+      ]
+    },
+    {
+      "id": "int_alacsony_vernyomas_81_100",
+      "tipus": "forras_intelem",
+      "condition": [
+        {
+          "mezo": "eletkorEv",
+          "min": 16
+        },
+        {
+          "mezo": "sys",
+          "min": 81,
+          "max": 100
+        },
+        {
+          "mezo": "keringesiAllapot",
+          "vanErtek": false
+        }
+      ],
+      "szoveg": "ALACSONYABB VÉRNYOMÁS (81-100 Hgmm): ha ez a betegnél a megszokottnál vagy az elvártnál indokolatlanul alacsonyabb, az hemodinamikai instabilitás, tehát MSTR 2. Ezt a szám önmagában nem dönti el, ezért válaszolja meg a „Hemodinamikai státusz (C)” kérdést.",
+      "source": [
+        {
+          "doc": "tankonyv",
+          "page": 33
+        },
+        {
+          "doc": "tankonyv",
+          "page": 86
+        }
+      ]
+    },
+    {
+      "id": "int_magas_vernyomas_sys",
+      "tipus": "forras_intelem",
+      "condition": [
+        {
+          "mezo": "eletkorEv",
+          "min": 16
+        },
+        {
+          "mezo": "sys",
+          "min": 221
+        },
+        {
+          "mezo": "hipertoniaTunet",
+          "vanErtek": false
+        }
+      ],
+      "szoveg": "MAGAS VÉRNYOMÁS: ha társuló tünet is van (fejfájás, hányinger, nehézlégzés, mellkasi fájdalom), a besorolás MSTR 2. Ilyenkor a „Hipertenzió” legyen a vezető panasz. Mellkasi fájdalomnál vagy nehézlégzésnél maradjon az a vezető panasz.",
+      "source": [
+        {
+          "doc": "tankonyv",
+          "page": 46
+        }
+      ]
+    },
+    {
+      "id": "int_magas_vernyomas_dia",
+      "tipus": "forras_intelem",
+      "condition": [
+        {
+          "mezo": "eletkorEv",
+          "min": 16
+        },
+        {
+          "mezo": "dia",
+          "min": 131
+        },
+        {
+          "mezo": "sys",
+          "max": 220
+        },
+        {
+          "mezo": "hipertoniaTunet",
+          "vanErtek": false
+        }
+      ],
+      "szoveg": "MAGAS VÉRNYOMÁS: ha társuló tünet is van (fejfájás, hányinger, nehézlégzés, mellkasi fájdalom), a besorolás MSTR 2. Ilyenkor a „Hipertenzió” legyen a vezető panasz. Mellkasi fájdalomnál vagy nehézlégzésnél maradjon az a vezető panasz.",
+      "source": [
+        {
+          "doc": "tankonyv",
+          "page": 46
         }
       ]
     }

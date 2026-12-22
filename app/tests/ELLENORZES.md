@@ -1,6 +1,6 @@
-# Ellenőrzési jegyzőkönyv, MSTR Triázs Döntéstámogató v146
+# Ellenőrzési jegyzőkönyv, MSTR Triázs Döntéstámogató v147
 
-Dátum: 2026. december 22. A vizsgált változat a v146, az előző kiadás a v145 (b0bd384) volt. A döntési motor és a szabálykönyv a v145-höz képest nem változott, a gépi próbák mind újra lefutottak. A forrásokkal való összevetés december 16-án készült.
+Dátum: 2026. december 22. A vizsgált változat a v147, az előző kiadás a v146 volt. A döntési motor nem változott. A szabálykönyvben a lent felsorolt pontok változtak, ezeket a tankönyv és a jegyzet érintett oldalaival újra összevetettük, a többi szabály összevetése december 16-án készült. A gépi próbák mind újra lefutottak.
 
 Ez technikai és forrásegyezési ellenőrzés. Azt mutatja meg, hogy az app azt csinálja, amit a forrásai és a követelményei előírnak. Azt nem mutatja meg, hogy valódi betegeknél mennyire pontos, azt a validálás fogja.
 
@@ -10,9 +10,9 @@ A vizsgálatot Claude (AI) végezte, a hibakeresés egy részét egy külön, a 
 
 | Fájl | SHA-256 |
 |---|---|
-| docs/index.html (az élő oldal) | `f892325dc2aac820056aec6a9a6be6f2bd99d52114bca9bb8ae0298128a30670` |
+| docs/index.html (az élő oldal) | `1e918c0135c0a5fb3fe3070bfd219f4ab7575bb6e2da4be9849750f3914ca627` |
 | app/js/engine.js (döntési motor, ebben a kiadásban nem változott) | `1937c8d8d23258515621a162d46f9045bd33956627745697bb95b58ce7068fd6` |
-| app/js/kb.js (szabálykönyv, 416 szabály) | `a0fa44989c1fd5cb741affc3fa9da28c540cec6870dbf9adbe4bc15dfa1cf251` |
+| app/js/kb.js (szabálykönyv, 420 szabály) | `7d1c4b505fdf81860885e8db5e0fa24b941b2154d4963bef5aa5773f2d49e9bb` |
 
 Az élő oldal akkor azonos ezzel a változattal, ha a letöltött fájl lenyomata megegyezik az elsővel.
 
@@ -34,10 +34,10 @@ A véletlen esetek rögzített kezdőértékből készülnek, ezért minden fut�
 
 | Funkció | Cél | Követelmény | Próba | Eredmény |
 |---|---|---|---|---|
-| Szabálykönyv | minden szint visszakereshető legyen | egyedi azonosító, érvényes mező, szint és forrás minden szabálynál | 2485 szerkezeti vizsgálat | hibátlan |
-| Szabályok életbe lépése | ne legyen holt szabály | a feltétel teljesülésekor mind a 416 érvényesül | 816 vizsgálat | hibátlan |
+| Szabálykönyv | minden szint visszakereshető legyen | egyedi azonosító, érvényes mező, szint és forrás minden szabálynál | 2511 szerkezeti vizsgálat | hibátlan |
+| Szabályok életbe lépése | ne legyen holt szabály | a feltétel teljesülésekor mind a 420 érvényesül | 824 vizsgálat | hibátlan |
 | Szint kiválasztása | a legsúlyosabb jel döntsön | a szint azonos egy külön megírt újraszámolóéval | 20 000 véletlen beteg | hibátlan |
-| Biztonsági irány | több adat ne enyhítsen | új válasz sosem ad enyhébb szintet | 13 058 vizsgálat, 5000 beteg | hibátlan |
+| Biztonsági irány | több adat ne enyhítsen | új válasz sosem ad enyhébb szintet | 13 344 vizsgálat, 5000 beteg | hibátlan |
 | Fájdalom | hely, jelleg és erősség szerinti szint | tankönyv 38. o., jegyzet 101. o. | 44 | hibátlan |
 | Tudatállapot | GCS 3-15 | tankönyv 25. o., CTAS | 26 | hibátlan |
 | Oxigénszint | 1-100%, krónikus értéknél szint nélkül | tankönyv 31. és 64. o. | 300 | hibátlan |
@@ -104,20 +104,39 @@ A felületen:
 - a 3-as szint sárgáján sötét szám van, a többi szín kontrasztja is nőtt, nyomtatásban is
 - a lábléc a CTAS-t is megnevezi forrásként
 
-## Nyitott szakmai kérdések
+## Amit a v147-ben változtattunk
 
-Ezeket nem módosítottuk, a közös átnézésen kell dönteni róluk.
+Szabályok, a forrásokhoz igazítva:
 
-1. Pontosan 38,0 fok felnőttnél: a jegyzet szerint már láz, a tankönyv táblája szerint 38 felett az. Az app a 38 felettit veszi.
-2. Delirium tremens: az app 1-est ad, a CTAS csak a zajló görcsöt említi ezen a szinten.
-3. Az app tíz saját szabálya a mért értékekre (MEWS-sávok). Ezek nem az MSTR szabályai, a szabálylista külön jelöli őket.
-4. eset_47: 6 éves gyermek, a várt szint 4, az app 3-at ad.
-5. Értelmezések: cyanosissal járó köhögés 1, 5-25 százalékos égés 3.
-6. Pontosan 3 hónapos és 3 éves gyermek: az app a szigorúbb sávot használja.
-7. Cellulitis erős fájdalommal: a forrás nem ad rá külön szintet.
+1. 71-80 Hgmm szisztolés érték: MSTR 3 helyett 2. A tankönyv 33. oldala az indokolatlanul alacsony vérnyomást instabilitásnak (MSTR 2) tekinti, MSTR 3-at csak normál tartományon belül ad.
+2. 220 feletti szisztolés vagy 130 feletti diasztolés érték felnőttnél bármely panasznál legalább MSTR 3 (tankönyv 79. o., bokasérüléses példa). Eddig csak a Hipertenzió panasznál működött.
+3. 32 fok alatti mért testhő legalább MSTR 2, ha külön maghőmérséklet nincs megadva (tankönyv 79. o.). A maghőmérséklet kérdése a fulladásközeli állapotnál is megjelenik.
+4. 75 év felett a pontosan 38,0 fok is láz (tankönyv 35. o.).
+5. 81-100 Hgmm-nél és 220/130 felett figyelmeztetés jelzi, mit kell még megítélni. A szintet ezek nem változtatják.
+6. A delirium tremens külön válasz lett, továbbra is MSTR 1, saját szabályként megjelölve.
+
+Felület: validálási mód (esetsorszám, mentés, CSV-export), a hiányzó mérések és a válasz nélküli kérdések jelzése az eredménynél és az összegzésben, pontosított felirat az első lépésnél.
+
+Állandó cím: a v147 a /v147/ címen később is változatlanul elérhető.
+
+## A korábbi hét nyitott kérdés
+
+| Kérdés | Döntés a források alapján |
+|---|---|
+| Pontosan 38,0 fok felnőttnél | láz (tankönyv 35. o.). A SIRS-kritérium 38 felett marad, mert a forrás ott így adja meg |
+| Delirium tremens | egyik forrás sem ad rá szintet. Bizonytalanság esetén felfelé: 1 marad, jelölve |
+| Saját szabályok a mért értékekre | maradnak, az eredmény jelzi őket. A 71-80 Hgmm szintje módosult |
+| eset_47 | 3 marad. A példa szövege 4-et vár, de a 6 évesek táblázata szerint a 24-es légzésszám és a 110-es pulzus a normál sáv felett van (tankönyv 96. o.) |
+| Cyanosissal járó köhögés, 5-25 százalékos égés | 1, illetve 3 marad (jegyzet 275. o., CTAS 5-25% BSA) |
+| Pontosan 3 hónap és 3 év | a sávok a forrásban átfednek, a szigorúbb marad |
+| Cellulitis erős fájdalommal | 3 marad, külön szintet a forrás nem ad |
+
+Ezeket klinikai szakembernek jóvá kell hagynia a validálás előtt.
 
 ## Ismert korlátok
 
+- A validálási esetek csak az adott böngészőben tárolódnak. A böngészési adatok törlése ezeket is törli, ezért naponta érdemes exportálni.
+- Az esetsorszámnál az app csak a TAJ-szám formájú számot utasítja el, nevet nem ismer fel.
 - A „Mi fáj?” mezőbe elvileg név is beírható. A mező alatti szöveg kéri, hogy ne írjanak be nevet és TAJ-számot, de az app ezt nem szűri. A szöveg csak az adott készüléken tárolódik.
 - Ha ugyanazon a készüléken két lapon fut az app, a folyamatban lévő betegnél az utolsó mentés felülírja a másikat. Egyszerre egy lapot érdemes használni.
 - Valódi MedSol-exporttal nem próbáltuk.

@@ -87,8 +87,8 @@ masodlagos_16;Hipertenzió: SBP 200-220 Hgmm + tünet → MSTR 3;mind;hipertenzi
 masodlagos_17;Hipertenzió: DBP 110-130 Hgmm + tünet → MSTR 3;mind;hipertenzio;"dia min: 110 max: 130 ÉS hipertoniaTunet egyenlo: ""van""";3;MSTR jegyzet 99. o., MSTR jegyzet 102. o., Triázs tankönyv 46. o., Triázs tankönyv 79. o., CTAS COT-2008 239. dia;
 masodlagos_18;Hipertenzió: SBP 200-220 Hgmm tünet nélkül → MSTR 4 (4-5);mind;hipertenzio;"sys min: 200 max: 220 ÉS hipertoniaTunet egyenlo: ""nincs""";4;MSTR jegyzet 99. o., MSTR jegyzet 102. o., Triázs tankönyv 46. o., Triázs tankönyv 79. o., CTAS COT-2008 239. dia;
 masodlagos_19;Hipertenzió: DBP 110-130 Hgmm tünet nélkül → MSTR 4 (4-5);mind;hipertenzio;"dia min: 110 max: 130 ÉS hipertoniaTunet egyenlo: ""nincs""";4;MSTR jegyzet 99. o., MSTR jegyzet 102. o., Triázs tankönyv 46. o., Triázs tankönyv 79. o., CTAS COT-2008 239. dia;
-masodlagos_22;Környezeti ártalom: maghőmérséklet < 32.0°C → MSTR 2;mind;hypothermia;maghomerseklet max: 31.99;2;MSTR jegyzet 294. o., Triázs tankönyv 79. o.;
-masodlagos_23;Környezeti ártalom: maghőmérséklet 32.0-35.0°C → MSTR 3;mind;hypothermia;maghomerseklet min: 32 max: 35;3;MSTR jegyzet 294. o., Triázs tankönyv 79. o.;
+masodlagos_22;Környezeti ártalom: maghőmérséklet < 32.0°C → MSTR 2;mind;hypothermia, fulladaskozeli-allapot;maghomerseklet max: 31.99;2;MSTR jegyzet 294. o., Triázs tankönyv 79. o.;
+masodlagos_23;Környezeti ártalom: maghőmérséklet 32.0-35.0°C → MSTR 3;mind;hypothermia, fulladaskozeli-allapot;maghomerseklet min: 32 max: 35;3;MSTR jegyzet 294. o., Triázs tankönyv 79. o.;
 masodlagos_24;Környezeti ártalom: maghőmérséklet > 35.0°C (fagyás nélkül) → MSTR 4;mind;hypothermia;maghomerseklet min: 35.01;4;MSTR jegyzet 294. o., Triázs tankönyv 79. o.;
 masodlagos_26;Magzati aprórész vagy köldökzsinór előesése → MSTR 1;mind;terhesseg-20-het-2;"terhessegModosito egyenlo: ""koldokzsinor_elolesese""";1;MSTR jegyzet 295. o., Triázs tankönyv 80. o., CTAS COT-2008 324. dia;
 masodlagos_27;Hüvelyi vérzés a terhesség 3. trimeszterében → MSTR 1;mind;terhesseg-20-het-2;"terhessegModosito egyenlo: ""huvelyi_verzes_3trimeszter""";1;MSTR jegyzet 295. o., Triázs tankönyv 80. o., CTAS COT-2008 324. dia;
@@ -318,7 +318,8 @@ esc_dysphagia_nyaladzas_stridor;Nyelési nehezítettség: nyáladzás + stridor 
 esc_dysphagia_idegen_test;Nyelési nehezítettség: lehetséges idegen test → MSTR 3;mind;nyelesi-nehezitettseg-dysphagia;"nyelesiNehezitettsegJelleg egyenlo: ""lehetseges_idegen_test""";3;mstr (oldalszám nélkül), CTAS COT-2008 57. dia;
 esc_allergia_anafilaxia;Aktívan zajló anafilaxia gyanú → MSTR 1;mind;allergias-reakcio, harapas;"allergiaReakcio egyenlo: ""aktiv_anafilaxia""";1;Triázs tankönyv 25. o., CTAS COT-2008 (oldalszám nélkül). dia;
 esc_allergia_korabbi;Korábbi súlyos (anafilaxiás) reakció → MSTR 2;mind;allergias-reakcio, harapas;"allergiaReakcio egyenlo: ""korabbi_sulyos_reakcio""";2;CTAS COT-2008 152. dia;
-esc_megvonas_gorcs;Megvonás: zajló görcs / delirium tremens → MSTR 1;mind;megvonasi-tunetek;"megvonasSulyossag egyenlo: ""zajlo_gorcs_dt""";1;CTAS COT-2008 176. dia;
+esc_megvonas_gorcs;Megvonás: zajló görcs → MSTR 1;mind;megvonasi-tunetek;"megvonasSulyossag egyenlo: ""zajlo_gorcs_dt""";1;CTAS COT-2008 176. dia;
+esc_megvonas_delirium_tremens;Megvonás: delirium tremens → MSTR 1;mind;megvonasi-tunetek;"megvonasSulyossag egyenlo: ""delirium_tremens""";1;CTAS COT-2008 176. dia;igen
 esc_megvonas_kozelmultbeli;Megvonás: közelmúltbeli görcs / posztiktális / agitált → MSTR 2;mind;megvonasi-tunetek;"megvonasSulyossag egyenlo: ""kozelmultbeli_gorcs_agitalt""";2;CTAS COT-2008 176. dia;
 esc_gerinc_neurodeficit;Gerinc: neuro-deficit ± vizelet/széklet zavar → MSTR 2;mind;hat-fajdalom, traumas-hat-gerinc-serules;"gerincNeuroDeficit egyenlo: ""neuro_deficit""";2;CTAS COT-2008 136. dia, CTAS COT-2008 137. dia;
 esc_latas_akut;Akut / hirtelen látásváltozás → MSTR 2;mind;latasi-zavarok, kettoslatas;"latasValtozas egyenlo: ""akut_hirtelen""";2;CTAS COT-2008 128. dia;
@@ -409,9 +410,12 @@ esc_hr_felnott_sulyos;Pulzus ≥131/perc (felnőtt) → önmagában legalább MS
 esc_hr_felnott_kozepes_magas;Pulzus 111-130/perc (felnőtt) → önmagában legalább MSTR 4;mind;;eletkorEv min: 16 ÉS hr min: 111 max: 130;4;Triázs tankönyv 86. o., MSTR jegyzet 191. o.;igen
 esc_hr_felnott_bradycardia;Pulzus <40/perc (felnőtt) → önmagában legalább MSTR 3;mind;;eletkorEv min: 16 ÉS hr max: 39;3;Triázs tankönyv 86. o., MSTR jegyzet 191. o.;igen
 esc_sbp_felnott_sulyos;Szisztolés vérnyomás ≤70 Hgmm  → önmagában legalább MSTR 2 — minden életkorban;mind;;sys max: 70;2;Triázs tankönyv 86. o., Triázs tankönyv 33. o., MSTR jegyzet 191. o., Triázs tankönyv 65. o., Triázs tankönyv 66. o., Triázs tankönyv 96. o.;igen
-esc_sbp_felnott_kozepes;Szisztolés vérnyomás 71-80 Hgmm  → önmagában legalább MSTR 3 — minden életkorban;mind;;sys min: 71 max: 80;3;Triázs tankönyv 86. o., Triázs tankönyv 33. o., MSTR jegyzet 191. o., Triázs tankönyv 65. o., Triázs tankönyv 66. o., Triázs tankönyv 96. o.;igen
+esc_sbp_felnott_kozepes;Szisztolés vérnyomás 71-80 Hgmm  → önmagában legalább MSTR 2 — minden életkorban;mind;;sys min: 71 max: 80;2;Triázs tankönyv 33. o., MSTR jegyzet 82. o., Triázs tankönyv 86. o., MSTR jegyzet 191. o., Triázs tankönyv 65. o., Triázs tankönyv 66. o., Triázs tankönyv 96. o.;igen
 esc_temp_hipotermia;Testhőmérséklet ≤34,9°C (bármely életkor) → önmagában legalább MSTR 3;mind;;temp kisebb: 35;3;Triázs tankönyv 86. o.;igen
 esc_laz_padlo_felnott;Láz felnőttnél (>38 °C) → legalább MSTR 4, küllemtől függetlenül;mind;;eletkorEv min: 16 ÉS temp nagyobb: 38;4;Triázs tankönyv 35. o., Triázs tankönyv 36. o., MSTR jegyzet 85. o.;
 esc_laz_padlo_gyermek_3ho_3ev;Láz 3 hó–3 év (>38,5 °C) → legalább MSTR 3, küllemtől függetlenül;gyermek (3-36 hónap);;eletkorHonap min: 3 max: 36 ÉS temp nagyobb: 38.5;3;MSTR jegyzet 236. o., Triázs tankönyv 70. o.;
 esc_laz_padlo_gyermek_3ev_felett;Láz 3 év felett (>38,5 °C) → legalább MSTR 4, küllemtől függetlenül;gyermek (36- hónap);;eletkorHonap min: 36 ÉS temp nagyobb: 38.5;4;MSTR jegyzet 236. o., Triázs tankönyv 70. o.;
-esc_idos_lazas_immunszupprimalt;75 év feletti lázas beteg → MSTR 2 (a forrás az életkort immunszuppresszív állapotként sorolja fel);felnott;;eletkorEv nagyobb: 75 ÉS temp nagyobb: 38;2;MSTR jegyzet 86. o.;
+esc_idos_lazas_immunszupprimalt;75 év feletti lázas beteg → MSTR 2 (a forrás az életkort immunszuppresszív állapotként sorolja fel);felnott;;eletkorEv nagyobb: 75 ÉS temp min: 38;2;MSTR jegyzet 86. o., Triázs tankönyv 35. o.;
+esc_hipertenzio_sys_barmely_panasz;Szisztolés vérnyomás >220 Hgmm, bármely panasznál → legalább MSTR 3;mind;;eletkorEv min: 16 ÉS sys min: 221;3;Triázs tankönyv 79. o., MSTR jegyzet 100. o., Triázs tankönyv 46. o.;
+esc_hipertenzio_dia_barmely_panasz;Diasztolés vérnyomás >130 Hgmm, bármely panasznál → legalább MSTR 3;mind;;eletkorEv min: 16 ÉS dia min: 131;3;Triázs tankönyv 46. o., MSTR jegyzet 100. o., Triázs tankönyv 79. o.;
+esc_testho_32_alatt;Mért testhőmérséklet <32 °C → legalább MSTR 2;mind;;temp kisebb: 32 ÉS maghomerseklet vanErtek: false;2;Triázs tankönyv 79. o., CTAS COT-2008 68. dia;

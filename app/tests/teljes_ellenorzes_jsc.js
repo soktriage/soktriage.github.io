@@ -95,6 +95,17 @@ blokk('7. Magas vérnyomás, minden életkorban (tankönyv 46. o., CTAS 39. és 
 blokk('8. Láz (tankönyv 35. és 70. o.)', function (all) {
   [['szeptikus', 2], ['immunszupprimalt', 2], ['sulyos_beteg', 3], ['jo_altalanos', 4]].forEach(function (t) { egyezik(all, 'felnőtt ' + t[0], plusz(F, { temp: 38.5, lazKullem: t[0] }), t[1]); });
   egyezik(all, '3 SIRS', plusz(F, { temp: 38.5, hr: 95, rr: 22 }), 2);
+  // v147: a tankönyv 33., 46. és 79. oldala szerint pontosított szintek
+  var LS = { vezetoPanaszId: 'alsovegtagi-serules' };
+  [[70, 2], [71, 2], [80, 2], [81, 5]].forEach(function (x) { egyezik(all, 'szisztolés ' + x[0], plusz(F, plusz(LS, { sys: x[0], dia: 40 })), x[1]); });
+  [[230, 120, 3], [180, 131, 3], [220, 130, 5]].forEach(function (x) { egyezik(all, 'bokasérülés ' + x[0] + '/' + x[1], plusz(F, plusz(LS, { sys: x[0], dia: x[1] })), x[2]); });
+  egyezik(all, 'kihűlés 31,9', plusz(F, { vezetoPanaszId: 'hypothermia', temp: 31.9 }), 2);
+  egyezik(all, 'kihűlés 32', plusz(F, { vezetoPanaszId: 'hypothermia', temp: 32 }), 3);
+  egyezik(all, 'testhő 28, maghő 33', plusz(F, { vezetoPanaszId: 'hypothermia', temp: 28, maghomerseklet: 33 }), 3);
+  egyezik(all, 'fulladásközeli, maghő 31', plusz(F, { vezetoPanaszId: 'fulladaskozeli-allapot', maghomerseklet: 31 }), 2);
+  egyezik(all, 'delirium tremens', plusz(F, { vezetoPanaszId: 'megvonasi-tunetek', megvonasSulyossag: 'delirium_tremens' }), 1);
+  egyezik(all, '75 év felett pontosan 38,0', { eletkorEv: 76, temp: 38 }, 2);
+  egyezik(all, 'pontosan 38,0 fok', plusz(F, { temp: 38, lazKullem: 'szeptikus' }), 2);
   egyezik(all, '75 év felett', { eletkorEv: 76, temp: 38.5 }, 2);
   [[0, 38.1, 2], [0, 35.9, 2], [2, 38.1, 2], [3, 38.1, 2], [4, 38.5, null]].forEach(function (t) { egyezik(all, t[0] + ' hónap ' + t[1], { eletkorHonap: t[0], temp: t[1] }, t[2]); });
   [['beteg', 12, 2], ['nembeteg', 12, 3], ['beteg', 48, 3], ['nembeteg', 48, 4]].forEach(function (t) { egyezik(all, t[1] + ' hónap ' + t[0], { eletkorHonap: t[1], temp: 38.6, gyermekKullem: t[0] }, t[2]); });
