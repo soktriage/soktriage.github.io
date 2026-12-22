@@ -306,7 +306,10 @@ details.detour-wrap[open]>summary::before{content:'▾ '}
 .parkolt-sav[hidden]{display:none}
 .val-sav{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;margin-bottom:12px;padding:10px;background:#EBF5FB;border:1px solid var(--l5s);border-radius:10px;color:#1A5276}
 .val-sav[hidden],.val-uzenet[hidden]{display:none}
-.val-cim{width:100%;font-size:13px}
+.val-cim{width:100%;font-size:14px;font-weight:650}
+.val-szoveg{flex:1 1 260px;min-width:0;font-size:13px;line-height:1.45;align-self:center}
+.val-szoveg b{font-size:15px}
+.val-magyarazat{margin:0 0 10px;font-size:14px;line-height:1.5}
 .val-mezo{display:flex;flex-direction:column;gap:3px;flex:1 1 120px;min-width:0}
 .val-mezo label{font-size:12px;font-weight:650}
 .val-mezo input{width:100%;box-sizing:border-box;min-height:44px;padding:8px 10px;font:inherit;border:1px solid var(--l5s);border-radius:8px;background:#fff;color:#1A202C}
@@ -27230,7 +27233,7 @@ details.detour-wrap[open]>summary::before{content:'▾ '}
 
   // Az app változatszáma: az összegzésbe is bekerül, hogy utólag látszódjon, melyik változat sorolt be.
   // Kiadáskor az index.html ?v= számával együtt léptetendő.
-  var APP_VERZIO = '147';
+  var APP_VERZIO = '148';
 
   // Az app SAJÁT szabályai: a mérési sávok a tankönyv MEWS-táblájából valók (86. o.), de azt,
   // hogy egy sáv melyik MSTR-szintet adja, az app határozza meg, nem az MSTR.
@@ -27483,7 +27486,7 @@ details.detour-wrap[open]>summary::before{content:'▾ '}
   }
 
   // ---- VALIDÁLÁSI MÓD: esetsorszám, automatikus mentés, export ---------------
-  // Bekapcsolás: a cím végére írt ?validalas=1, vagy az Előzmények ablak alján. Az esetek a 12 órás
+  // Bekapcsolás: az első lépésnél a Bekapcsolás gomb, a cím végére írt ?validalas=1, vagy az Előzmények ablak alján. Az esetek a 12 órás
   // törlés alól kivételek, exportálás és kézi törlés után tűnnek el. A besorolást nem érinti.
   var STORE_VAL = 'mstr_validalas_v1', STORE_VAL_ESET = 'mstr_validalas_esetek_v1';
   var VAL_MEZOK = ['rr', 'hr', 'spo2', 'sys', 'dia', 'temp', 'gcsE', 'gcsV', 'gcsM', 'fajdalomPont'];
@@ -27571,9 +27574,30 @@ details.detour-wrap[open]>summary::before{content:'▾ '}
       if (a.length > 100) panel.appendChild(el('div', 'skip-hint', 'A lista a legutóbbi 100 esetet mutatja, az export mindet tartalmazza.'));
     });
   }
+  function valMagyarazat() {
+    overlayMutat('Validálási mód', function (panel) {
+      ['Arra való, hogy az app besorolását össze lehessen vetni a triázst végzők vagy egy szakértő besorolásával.',
+        '1. Minden esetnél írja be a kutatási sorszámot. Nevet, TAJ-számot ne.',
+        '2. Töltse ki az appot a szokott módon. Az eset az eredmény megjelenésekor magától mentődik.',
+        '3. A nap végén nyissa meg a mentett eseteket, és nyomja meg az Export gombot. A fájl Excelben megnyitható.',
+        'Az esetek csak ezen a készüléken, ebben a böngészőben vannak meg, szerverre semmi nem megy. Ezért érdemes naponta exportálni.',
+        'A besorolást a mód nem változtatja meg. Kikapcsoláskor a mentett esetek megmaradnak.'].forEach(function (x) { panel.appendChild(el('p', 'val-magyarazat', x)); });
+    });
+  }
   function valSavRajzol() {
     var d = $('val-sav'); if (!d) return;
-    d.hidden = !valBe(); d.innerHTML = ''; if (d.hidden) return;
+    d.innerHTML = ''; d.hidden = !valBe() && S.step !== KEZDO; if (d.hidden) return;
+    function gomb(id, cimke, fn, cls) { var b = el('button', cls || 'btn btn-ghost', cimke); b.type = 'button'; b.id = id; b.onclick = fn; return b; }
+    // Kikapcsolva csak az első lépésnél látszik: mire való, és hogyan indítható.
+    if (!valBe()) {
+      var sz = el('div', 'val-szoveg');
+      sz.appendChild(el('b', null, 'Validálási mód'));
+      sz.appendChild(el('div', null, 'Az app kipróbálásához: minden esetet sorszámmal elment, a végén Excelbe exportálható. Napi triázshoz nem kell.'));
+      d.appendChild(sz);
+      d.appendChild(gomb('val-be', 'Bekapcsolás', function () { valKapcsol(true); render(); var i = $('val-sorszam'); if (i) i.focus(); }, 'btn'));
+      d.appendChild(gomb('val-mi', 'Mi ez?', valMagyarazat));
+      return;
+    }
     function mezo(id, cimke, ertek, hossz, mentes) {
       var w = el('div', 'val-mezo'), l = el('label', null, cimke); l.htmlFor = id; w.appendChild(l);
       var i = el('input'); i.type = 'text'; i.id = id; i.maxLength = hossz; i.autocomplete = 'off'; i.value = ertek || '';
@@ -27588,7 +27612,7 @@ details.detour-wrap[open]>summary::before{content:'▾ '}
       else if (!sz && S.step === 'eredmeny') m = 'Az eset mentve, de nincs sorszáma. Írja be, különben nem lehet párosítani.';
       msg.textContent = m; msg.hidden = !m;
     }
-    d.appendChild(el('b', 'val-cim', 'Validálás'));
+    d.appendChild(el('div', 'val-cim', 'Validálási mód bekapcsolva. Írja be az eset sorszámát, a többi mentődik magától.'));
     mezo('val-sorszam', 'Eset sorszáma', S.eset.sorszam, 30, function (v) {
       var taj = tajSzeru(v); S.eset.sorszam = taj ? '' : v;
       if (S.eset.id) { var a = valEsetek(); a.forEach(function (x) { if (x.id === S.eset.id) x.sorszam = S.eset.sorszam; }); valEsetekMent(a); }
@@ -27596,6 +27620,8 @@ details.detour-wrap[open]>summary::before{content:'▾ '}
     });
     mezo('val-kitolto', 'Kitöltő jele', valAllapot().kitolto, 10, function (v) { var o = valAllapot(); o.kitolto = v; valAllapotMent(o); });
     var g = el('button', 'btn btn-ghost', valEsetek().length + ' mentett eset, export'); g.type = 'button'; g.id = 'val-esetek'; g.onclick = valEsetekMutat; d.appendChild(g);
+    d.appendChild(gomb('val-mi', 'Mi ez?', valMagyarazat));
+    d.appendChild(gomb('val-ki', 'Kikapcsolás', function () { valKapcsol(false); render(); }));
     d.appendChild(msg); uzenet();
   }
 

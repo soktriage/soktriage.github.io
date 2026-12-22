@@ -290,7 +290,10 @@ details.detour-wrap[open]>summary::before{content:'▾ '}
 .parkolt-sav[hidden]{display:none}
 .val-sav{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;margin-bottom:12px;padding:10px;background:#EBF5FB;border:1px solid var(--l5s);border-radius:10px;color:#1A5276}
 .val-sav[hidden],.val-uzenet[hidden]{display:none}
-.val-cim{width:100%;font-size:13px}
+.val-cim{width:100%;font-size:14px;font-weight:650}
+.val-szoveg{flex:1 1 260px;min-width:0;font-size:13px;line-height:1.45;align-self:center}
+.val-szoveg b{font-size:15px}
+.val-magyarazat{margin:0 0 10px;font-size:14px;line-height:1.5}
 .val-mezo{display:flex;flex-direction:column;gap:3px;flex:1 1 120px;min-width:0}
 .val-mezo label{font-size:12px;font-weight:650}
 .val-mezo input{width:100%;box-sizing:border-box;min-height:44px;padding:8px 10px;font:inherit;border:1px solid var(--l5s);border-radius:8px;background:#fff;color:#1A202C}

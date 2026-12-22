@@ -1,6 +1,6 @@
-# Ellenőrzési jegyzőkönyv, MSTR Triázs Döntéstámogató v147
+# Ellenőrzési jegyzőkönyv, MSTR Triázs Döntéstámogató v148
 
-Dátum: 2026. december 22. A vizsgált változat a v147, az előző kiadás a v146 volt. A döntési motor nem változott. A szabálykönyvben a lent felsorolt pontok változtak, ezeket a tankönyv és a jegyzet érintett oldalaival újra összevetettük, a többi szabály összevetése december 16-án készült. A gépi próbák mind újra lefutottak.
+Dátum: 2026. december 22. A vizsgált változat a v148. Szabályai azonosak a v147-tel, csak a validálási mód kezelése változott. A v146-hoz képest a döntési motor nem változott. A szabálykönyvben a lent felsorolt pontok változtak, ezeket a tankönyv és a jegyzet érintett oldalaival újra összevetettük, a többi szabály összevetése december 16-án készült. A gépi próbák mind újra lefutottak.
 
 Ez technikai és forrásegyezési ellenőrzés. Azt mutatja meg, hogy az app azt csinálja, amit a forrásai és a követelményei előírnak. Azt nem mutatja meg, hogy valódi betegeknél mennyire pontos, azt a validálás fogja.
 
@@ -10,7 +10,7 @@ A vizsgálatot Claude (AI) végezte, a hibakeresés egy részét egy külön, a 
 
 | Fájl | SHA-256 |
 |---|---|
-| docs/index.html (az élő oldal) | `1e918c0135c0a5fb3fe3070bfd219f4ab7575bb6e2da4be9849750f3914ca627` |
+| docs/index.html (az élő oldal) | `342a99aa6d4d8dd0f48b588120e2f2e5b6231f4ae3b56324f4386cfd60ac78ed` |
 | app/js/engine.js (döntési motor, ebben a kiadásban nem változott) | `1937c8d8d23258515621a162d46f9045bd33956627745697bb95b58ce7068fd6` |
 | app/js/kb.js (szabálykönyv, 420 szabály) | `7d1c4b505fdf81860885e8db5e0fa24b941b2154d4963bef5aa5773f2d49e9bb` |
 
@@ -103,6 +103,10 @@ A felületen:
 - az azonosítót tartalmazó leletsorok egészben kimaradnak
 - a 3-as szint sárgáján sötét szám van, a többi szín kontrasztja is nőtt, nyomtatásban is
 - a lábléc a CTAS-t is megnevezi forrásként
+
+## Amit a v148-ban változtattunk
+
+A validálási mód az első lépésnél látható sávból be- és kikapcsolható, rövid magyarázattal. A besorolás nem változott. Állandó cím: /v148/.
 
 ## Amit a v147-ben változtattunk
 
