@@ -1,6 +1,6 @@
-# Ellenőrzési jegyzőkönyv, MSTR Triázs Döntéstámogató v145
+# Ellenőrzési jegyzőkönyv, MSTR Triázs Döntéstámogató v146
 
-Dátum: 2026. december 16. A vizsgált változat a v145, az előző kiadás a v144 (4a32aa6) volt.
+Dátum: 2026. december 22. A vizsgált változat a v146, az előző kiadás a v145 (b0bd384) volt. A döntési motor és a szabálykönyv a v145-höz képest nem változott, a gépi próbák mind újra lefutottak. A forrásokkal való összevetés december 16-án készült.
 
 Ez technikai és forrásegyezési ellenőrzés. Azt mutatja meg, hogy az app azt csinálja, amit a forrásai és a követelményei előírnak. Azt nem mutatja meg, hogy valódi betegeknél mennyire pontos, azt a validálás fogja.
 
@@ -10,7 +10,7 @@ A vizsgálatot Claude (AI) végezte, a hibakeresés egy részét egy külön, a 
 
 | Fájl | SHA-256 |
 |---|---|
-| docs/index.html (az élő oldal) | `0ec88f541a9cb76a701116adc19890cf38d92036138e348b593ef2ade69b3c28` |
+| docs/index.html (az élő oldal) | `f892325dc2aac820056aec6a9a6be6f2bd99d52114bca9bb8ae0298128a30670` |
 | app/js/engine.js (döntési motor, ebben a kiadásban nem változott) | `1937c8d8d23258515621a162d46f9045bd33956627745697bb95b58ce7068fd6` |
 | app/js/kb.js (szabálykönyv, 416 szabály) | `a0fa44989c1fd5cb741affc3fa9da28c540cec6870dbf9adbe4bc15dfa1cf251` |
 
@@ -65,6 +65,7 @@ A véletlen esetek rögzített kezdőértékből készülnek, ezért minden fut�
 | Félretett beteg | két beteg ne keveredjen | korral jelölve, visszatölthető és javítható | hibátlan |
 | Előzmények | kész beteg ne vesszen el | újratöltés, Tudástár és betegváltás után is bekerül | hibátlan |
 | Félbehagyott felvétel | ne folytatódjon észrevétlenül | két óránál régebbinél az app rákérdez | hibátlan |
+| Mi fáj? | több fájdalomnál visszakereshető legyen, melyikre vonatkozik a pontszám | nem kötelező szabad szöveg, a naplóban és az összegzésben megjelenik, a szintet nem változtatja | hibátlan |
 | Összegzés vágólapra | visszakereshető dokumentáció | szint, döntő szabály, forrás és verziószám benne van | hibátlan |
 | Elrendezés | telefonon és monitoron is olvasható | 320, 375, 768 és 1280 képpont szélesen nincs kilógó szöveg, a kontraszt eléri a WCAG AA értéket | hibátlan |
 | Adatvédelem | adat ne hagyja el a készüléket | futás közben nincs külső lekérés, a fájl hálózat nélkül is működik | hibátlan |
@@ -79,7 +80,13 @@ A szabályok teljes listája feltétellel, szinttel és oldalszámmal a [szabaly
 - A többi magyar forrású szabálynál csak gépi kulcsszó-egyezést néztem a hivatkozott oldallal. Ezeket ebben a körben nem olvastam végig soronként.
 - Öt szabálynál van oldalszám nélküli hivatkozás is, a listában jelölve.
 
-## Amit ebben a kiadásban javítottunk
+## Amit a v146-ban változtattunk
+
+- Új, nem kötelező „Mi fáj?” mező a fájdalom lépésben (legfeljebb 120 karakter). Csak dokumentáció, szabály nem használja.
+- 320 képpont széles kijelzőn a panaszkategóriák 3 képponttal kilógtak, javítva.
+- A felületi próba az első végigjárást üres tárolónál tévesen elakadásnak jelezte, a próba javítva.
+
+## Amit a v145-ben javítottunk
 
 Szintet érintő javítások:
 - cellulitis közepes, heveny, perifériás fájdalommal: 4 helyett 3 (jegyzet 100. o.)
@@ -111,8 +118,9 @@ Ezeket nem módosítottuk, a közös átnézésen kell dönteni róluk.
 
 ## Ismert korlátok
 
+- A „Mi fáj?” mezőbe elvileg név is beírható. A mező alatti szöveg kéri, hogy ne írjanak be nevet és TAJ-számot, de az app ezt nem szűri. A szöveg csak az adott készüléken tárolódik.
 - Ha ugyanazon a készüléken két lapon fut az app, a folyamatban lévő betegnél az utolsó mentés felülírja a másikat. Egyszerre egy lapot érdemes használni.
 - Valódi MedSol-exporttal nem próbáltuk.
 - Képernyőolvasóval nem próbáltuk, csak a feliratok meglétét ellenőriztük.
-- A böngészős próba a Claude asztali app böngészőjében futott. Safariban, Firefoxban és valódi telefonon nem.
+- A böngészős próba Chrome-ban futott. Safariban, Firefoxban és valódi telefonon nem.
 - A kikapcsolt modulokat (`?teljes=1`) csak indulásra néztük, ezek nem részei a validálásnak.

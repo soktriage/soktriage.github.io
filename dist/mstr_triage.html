@@ -91,6 +91,13 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:3px;backgroun
 /* Kereső + panaszlista */
 .search-box{width:100%;padding:11px 13px;border:2px solid var(--border);border-radius:10px;font-size:14px;font-family:inherit;margin-bottom:11px;outline:none}
 .search-box:focus{border-color:var(--accent)}
+.cat-btn,.cat-btn *{min-width:0;overflow-wrap:anywhere}
+.mifaj{margin-top:14px}
+.mifaj label{display:block}
+.mifaj-input{width:100%;padding:11px 13px;border:2px solid var(--border);border-radius:10px;font-size:16px;font-family:inherit;background:#fff;color:var(--text);outline:none}
+.mifaj-input:focus{border-color:var(--accent)}
+.mifaj-input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mifaj .skip-hint{margin-top:6px}
 .c-list{display:flex;flex-direction:column;gap:6px;max-height:460px;overflow-y:auto;padding-right:3px}
 .c-item{display:flex;align-items:center;gap:10px;padding:12px 13px;border:2px solid var(--border);border-radius:10px;cursor:pointer;background:#fff;font-family:inherit;text-align:left;transition:all .13s;width:100%}
 .c-item:hover{border-color:var(--accent);background:var(--hover-bg)}
@@ -583,7 +590,7 @@ details.detour-wrap[open]>summary::before{content:'▾ '}
 .fa-chip{min-height:32px}
 
 </style>
-<meta name="build" content="egyfajlos 2026-12-16">
+<meta name="build" content="egyfajlos 2026-12-22">
 </head>
 <body>
 <div id="app">
@@ -26764,6 +26771,29 @@ details.detour-wrap[open]>summary::before{content:'▾ '}
   // 2026-07-21-i pilot-visszajelzés). Előre kitöltve (auto), de felülírható.
   var PANASZ_CENTRALIS_ALAPERTELMEZETT = ['hasi-fajdalom', 'mellkasi-fajdalom-nem-sziv-eredetu'];
 
+  // Szabad szöveges megjegyzés: mi fáj, és több fájdalomnál melyikre vonatkozik a pontszám (felhasználói visszajelzés, 2026-12-21).
+  // CSAK dokumentáció: a naplóba és az összegzésbe kerül, szabály nem használja, a szintet nem változtatja.
+  var MI_FAJ = 'Mi fáj (megjegyzés)';
+  function miFajMent(szoveg) {
+    var t = String(szoveg || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    if (t) { S.beteg.fajdalomSzoveg = t; naplo(MI_FAJ, t); return; }
+    delete S.beteg.fajdalomSzoveg;
+    S.pathLog = S.pathLog.filter(function (x) { return x.lepes !== MI_FAJ; });
+  }
+  function miFajMezo() {
+    var d = el('div', 'mifaj');
+    var l = el('label', 'card-eye', 'Mi fáj?'); l.htmlFor = 'p-fajdalomSzoveg'; d.appendChild(l);
+    var i = el('input', 'mifaj-input'); i.type = 'text'; i.id = 'p-fajdalomSzoveg'; i.maxLength = 120; i.autocomplete = 'off';
+    i.placeholder = 'pl. mellkas és bal váll, a pontszám a mellkasra vonatkozik';
+    i.value = S.beteg.fajdalomSzoveg || '';
+    i.setAttribute('aria-describedby', 'mifaj-sugo');
+    i.oninput = function () { miFajMent(this.value); perzisztal(); };
+    d.appendChild(i);
+    var h = el('div', 'skip-hint', 'Nem kötelező, a besorolást nem változtatja. Ha több minden fáj, írja ide, melyikre vonatkozik a pontszám, a hely és a jelleg. Nevet, TAJ-számot ne írjon be.');
+    h.id = 'mifaj-sugo'; d.appendChild(h);
+    return d;
+  }
+
   RENDER.fajdalom = function (fo) {
     var c = kartya(lepesFelirat('fajdalom'), 'Mennyire fáj?', 'VAS 0–10; fájdalom esetén a helye és a jellege is.');
     // VAS
@@ -26776,13 +26806,14 @@ details.detour-wrap[open]>summary::before{content:'▾ '}
     for (var v = 0; v <= 10; v++) (function (val) {
       var cls = val <= 3 ? 'vn0' : (val <= 7 ? 'vn1' : 'vn2');
       var b = el('button', 'vnum ' + cls + (S.beteg.fajdalomPont === val ? ' sel' : ''), String(val)); b.type = 'button';
-      b.onclick = function () { S.beteg.fajdalomPont = val; S.keziMezo.fajdalomPont = true; if (val === 0) { valaszTorol('fajdalomLokalizacio'); valaszTorol('fajdalomJelleg'); } ertekel(); naplo('Fájdalom (VAS)', val + '/10'); render(); };
+      b.onclick = function () { S.beteg.fajdalomPont = val; S.keziMezo.fajdalomPont = true; if (val === 0) { valaszTorol('fajdalomLokalizacio'); valaszTorol('fajdalomJelleg'); miFajMent(''); } ertekel(); naplo('Fájdalom (VAS)', val + '/10'); render(); };
       nums.appendChild(b);
     })(v);
     c.appendChild(nums);
 
     var lokKotelezo = false, jelKotelezo = false;
     if (S.beteg.fajdalomPont != null && S.beteg.fajdalomPont > 0) {
+      c.appendChild(miFajMezo());
       // szervi/testüregi panasznál a centrális auto-kitöltés (felülírható)
       if (S.beteg.fajdalomLokalizacio == null && !S.keziMezo.fajdalomLokalizacio &&
         PANASZ_CENTRALIS_ALAPERTELMEZETT.indexOf(S.beteg.vezetoPanaszId) !== -1) {
@@ -26963,7 +26994,7 @@ details.detour-wrap[open]>summary::before{content:'▾ '}
 
   // Az app változatszáma: az összegzésbe is bekerül, hogy utólag látszódjon, melyik változat sorolt be.
   // Kiadáskor az index.html ?v= számával együtt léptetendő.
-  var APP_VERZIO = '145';
+  var APP_VERZIO = '146';
 
   // Az app SAJÁT szabályai: a mérési sávok a tankönyv MEWS-táblájából valók (86. o.), de azt,
   // hogy egy sáv melyik MSTR-szintet adja, az app határozza meg, nem az MSTR.
