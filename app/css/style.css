@@ -38,6 +38,7 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:3px;backgroun
 @keyframes su{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .card-eye{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:7px}
 .card-title{font-size:20px;font-weight:750;line-height:1.3;margin-bottom:4px}
+.card-title:focus{outline:none}
 .card-sub{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:16px}
 .info-box{background:var(--accent-bg);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:9px 12px;font-size:12px;color:var(--accent);margin:0 0 16px;line-height:1.5}
 
@@ -148,6 +149,7 @@ textarea.lelet:focus{outline:none;border-color:var(--accent)}
 .result-none{background:var(--bg);border:2px dashed var(--border);border-radius:14px;padding:20px;text-align:center;color:var(--muted);font-weight:600}
 .reason{background:var(--accent-bg);border-radius:10px;padding:12px 14px;font-size:13.5px;color:var(--accent);margin-bottom:14px}
 .reason b{color:var(--accent)}
+.donto-sor{margin-top:3px}
 
 /* Döntési napló (path log) */
 .pathlog{margin-bottom:16px}
@@ -298,9 +300,17 @@ details.detour-wrap[open]>summary::before{content:'▾ '}
 .val-mezo label{font-size:12px;font-weight:650}
 .val-mezo input{width:100%;box-sizing:border-box;min-height:44px;padding:8px 10px;font:inherit;border:1px solid var(--l5s);border-radius:8px;background:#fff;color:#1A202C}
 .val-uzenet{width:100%;font-size:13px;font-weight:650;color:var(--l1t)}
+.val-jelolok{width:100%;margin:0}
+.val-jelolok .inf-chip.on{background:#1A5276;border-color:#1A5276;color:#fff}
+.vas-nincs{margin-top:10px}
+.vas-nincs.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.gcs-osszeg-btn{margin-top:4px}
 
 /* Nyomtatás: csak az eredmény-kártya tartalma */
+.csak-nyomtatva{display:none}
 @media print{
+  .csak-nyomtatva{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+  .cimke-hely{width:75mm;height:30mm;border:1px solid #999;padding:4px;color:#666;font-size:11px}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}   /* a szint háttere nélkül a fehér szám nem látszana */
   .hdr,.prog-wrap,.crumbs,.parkolt-sav,.val-sav,.torlodas-sav,#crit-banner,.nav-row,.no-print,.detour-wrap summary::before{display:none !important}
   body{background:#fff}

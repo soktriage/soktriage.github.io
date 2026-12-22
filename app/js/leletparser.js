@@ -54,11 +54,15 @@
     { kulcs: 'szulDatum', minta: new RegExp('Sz[üu]let[ée]si d[áa]tum\\.*\\s*:?\\s*' + DATUM, 'i') },
     { kulcs: 'vizsgalatDatum', minta: new RegExp('Vizsg[áa]lat d[áa]tuma\\.*\\s*:?\\s*' + DATUM, 'i') },
   ];
-  function datumReszek(s) { return String(s).split(/[.-]\s?/).map(Number); }   // [éééé, hh, nn]
+  // A dátum szövegéből naptári nap, vagy null, ha ilyen nap nincs (pl. 1978.13.45).
+  function valodiNap(s) {
+    const r = String(s).split(/[.-]\s?/).map(Number), d = new Date(r[0], r[1] - 1, r[2]);
+    return d.getFullYear() === r[0] && d.getMonth() === r[1] - 1 && d.getDate() === r[2] ? d : null;
+  }
 
   /**
    * @param {string} szoveg — a beillesztett lelet-szöveg
-   * @returns {{parameterek: object, azonositok: object, talalatok: string[], hianyzok: string[]}}
+   * @returns {{parameterek: object, azonositok: object, talalatok: string[], hianyzok: string[], hibasSzulDatum: boolean}}
    */
   function leletFeldolgoz(szoveg) {
     const parameterek = {};
@@ -82,28 +86,19 @@
       if (t) azonositok[a.kulcs] = t[1].trim();
     }
     // Életkor a születési dátumból, ha van vizsgálati dátum is (különben mai nap).
+    // Elgépelt dátumból (nincs ilyen nap, későbbi a vizsgálatnál, 120 évnél több) nem számolunk kort.
+    let hibasSzulDatum = false;
     if (azonositok.szulDatum) {
-      const sz = datumReszek(azonositok.szulDatum);
-      let ref = new Date();
-      if (azonositok.vizsgalatDatum) {
-        const v = datumReszek(azonositok.vizsgalatDatum);
-        ref = new Date(v[0], v[1] - 1, v[2]);
-      }
-      if (sz.length >= 3 && !isNaN(sz[0])) {
-        let kor = ref.getFullYear() - sz[0];
-        const szulNapja = new Date(sz[0], sz[1] - 1, sz[2]);
-        const iden = new Date(ref.getFullYear(), sz[1] - 1, sz[2]);
-        if (ref < iden) kor -= 1;
-        if (kor >= 0 && kor < 130) azonositok.eletkorEv = kor;
-        // csecsemőknél hónap pontosság
-        if (kor < 2) {
-          let honap = (ref.getFullYear() - szulNapja.getFullYear()) * 12 + (ref.getMonth() - szulNapja.getMonth());
-          if (ref.getDate() < szulNapja.getDate()) honap -= 1;
-          azonositok.eletkorHonap = Math.max(0, honap);
-        }
+      const szul = valodiNap(azonositok.szulDatum);
+      const ref = (azonositok.vizsgalatDatum && valodiNap(azonositok.vizsgalatDatum)) || new Date();
+      let honap = szul ? (ref.getFullYear() - szul.getFullYear()) * 12 + (ref.getMonth() - szul.getMonth()) - (ref.getDate() < szul.getDate() ? 1 : 0) : -1;
+      if (!szul || szul > ref || honap < 0 || honap > 120 * 12 + 11) hibasSzulDatum = true;
+      else {
+        azonositok.eletkorEv = Math.floor(honap / 12);
+        if (azonositok.eletkorEv < 2) azonositok.eletkorHonap = honap;   // csecsemőknél hónap pontosság
       }
     }
-    return { parameterek: parameterek, azonositok: azonositok, talalatok: talalatok, hianyzok: hianyzok, tobbszoros: tobbszoros };
+    return { parameterek: parameterek, azonositok: azonositok, talalatok: talalatok, hianyzok: hianyzok, tobbszoros: tobbszoros, hibasSzulDatum: hibasSzulDatum };
   }
 
   const api = { leletFeldolgoz: leletFeldolgoz };

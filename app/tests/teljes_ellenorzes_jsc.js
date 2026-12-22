@@ -122,7 +122,7 @@ blokk('10. Vérhányás és cellulitis (CTAS 76. és 78. dia, jegyzet 100. és 1
 
 // ---- Független újraszámoló: a motortól külön írt kiértékelés, véletlen betegeken összevetve ----
 var mag = 20261216;
-function rnd() { mag = (mag * 1103515245 + 12345) % 2147483648; return mag / 2147483648; }
+function rnd() { mag = (mag + 0x6D2B79F5) | 0; var t = Math.imul(mag ^ (mag >>> 15), 1 | mag); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }   // mulberry32
 function valaszt(a) { return a[Math.floor(rnd() * a.length)]; }
 function fuggetlen(b) {
   var ho = b.eletkorHonap != null ? b.eletkorHonap : b.eletkorEv != null ? b.eletkorEv * 12 : null;
@@ -224,6 +224,45 @@ blokk('16. MedSol-szöveg: minden választ kiír vagy tudatosan kihagy', functio
       if (T[f.id] && T[f.id][String(v)]) all(!/MSTR|\(|→|—/.test(T[f.id][String(v)]), f.id + '=' + v + ' gépies');
     });
   });
+});
+// A várt szintek közvetlenül a forrásoldalakból vannak beírva, nem a tudásbázisból.
+blokk('17. A v150 forrásból pótolt kérdései', function (all) {
+  [['amputacio', 'amputacioTipus', { vegtag: 1, ujj: 2, nem_traumas: 3 }], ['nemi-eroszak', 'nemiEroszakIdo', { max_2ora: 2, ket_tizenketto_ora: 3, tizenketto_ora_felett: 4, tizenketto_ora_felett_serult: 4 }],
+   ['szedules', 'szedulesTipus', { nem_pozicionalis: 2, pozicionalis: 3, kronikus: 4 }], ['hallasvesztes', 'hallasvesztesKezdet', { akut_hirtelen: 3, fokozatos: 5 }], ['genitalis-trauma', 'genitalisTraumaEroszak', { igen: 3 }], ['leguti-idegentest', 'idegentestTunet', { nyaladzas_stridor_rekedtseg: 2, nyelesi_nehezseg_hanyas: 3, nincs: 4 }],
+   ['nyelocsovi-szajuregi-idegen-test', 'idegentestTunet', { nyaladzas_stridor_rekedtseg: 2, nyelesi_nehezseg_hanyas: 3 }], ['orrverzes', 'orrverzesJelleg', { csillapithatatlan: 2, nyomasra_all: 3, akut_nem_verzik: 4, visszatero: 5 }],
+   ['orr-serules', 'orrSerulesVerzes', { nem_csillapodik: 2 }], ['nyak-duzzanat-fajdalom', 'nyakiMerevseg', { igen: 2 }], ['nyaki-trauma', 'nyakiTraumaNeuro', { igen: 2 }], ['torokfajas', 'torokfajasJelleg', { nyaladzas_stridor_duzzanat: 2, nehezen_nyel: 3 }],
+   ['szem-fajdalom', 'szemVeszelyjel', { hirtelen_latasromlas: 2, athatolo_idegen_test: 2 }], ['idegen-test-a-szemben', 'szemVeszelyjel', { hirtelen_latasromlas: 2, athatolo_idegen_test: 2 }], ['felsovegtagi-fajdalom', 'vegtagFajdalomJel', { er_ideg: 2, szoros_gipsz_nv_tunetekkel: 3, szoros_gipsz: 4 }],
+   ['alsovegtagi-fajdalom', 'vegtagFajdalomJel', { er_ideg: 2, szoros_gipsz_nv_tunetekkel: 3, szoros_gipsz: 4 }], ['gyuru-eltavolitas', 'vegtagNeurovaszkularis', { igen: 2 }], ['sulyos-trauma-tompa', 'vegtagNeurovaszkularis', { igen: 2 }], ['erzeskieses-paraesthezia', 'erzeszavarKezdet', { uj_keletu: 3, kronikus: 4 }],
+   ['voros-szem-valadekozas', 'vorosSzemKezdet', { akut: 4, kronikus: 5 }], ['sulyos-trauma-athatolo', 'athatoloSerulesHelye', { fej_nyak_torzs_proximalis: 2, konyok_terd_alatt: 3 }], ['eges', 'egesKiemeltHely', { igen: 2, nem: 4 }],
+   ['altalanos-gyengeseg', 'jaraskeptelenseg', { igen: 3 }], ['laz', 'lazPetechia', { igen: 2 }], ['abnormal-labor-eredmenyek', 'kritikusLabor', { igen: 3 }], ['elektromos-serulesek', 'elektromosBorserules', { igen: 2 }], ['tinnitus-fulzugas', 'fulzugasAszpirin', { igen: 2 }],
+   ['fulserules', 'fulAmputacio', { igen: 2 }], ['anorexia', 'jelentosFogyas', { igen: 3 }], ['hasi-terime-feszules', 'tartosHanyas', { igen: 3 }], ['a-beteg-szocialis-helyzetebol-adodo-panasz', 'nagyErzelmiStressz', { igen: 3 }], ['lokalizalt-duzzanat-borpir', 'borpirModosito', { arc_cellulitis: 2, purpura_petechia_beteg: 2 }],
+   ['penisz-duzzanat', 'parafimozisGyanu', { priapismus: 2, igen: 2 }], ['szemserules', 'szemSerulesModosito', { hirtelen_latasromlas: 2 }], ['terhesseg-20-het-2', 'terhessegModosito', { lezajlott_szules: 2, lezajlott_szules_verzes: 1 }],
+   ['tepett-szurt-seb', 'sebModosito', { nem_kontrollalt_arterias: 1, aktiv_verzes: 3 }], ['horzsolas', 'sebJelleg', { nem_kontrollalt_arterias: 1 }], ['ajulas-ajulaskozeli-allapot', 'syncopeModosito', { prodroma_vagy_helyzetvaltozas: 3 }],
+   ['szivdobogas-erzes-rendszertelen-szivdobbanasok', 'palpitacioModosito', { sziv_eredetu_mellkasi_fajdalom: 2 }], ['megvonasi-tunetek', 'megvonasSulyossag', { kozepes_szorongas: 3 }],
+   ['zavartsag', 'furcsaViselkedesUjKeletu', { uj_keletu_akut: 2 }], ['furcsa-viselkedes', 'furcsaViselkedesUjKeletu', { uj_keletu_akut: 3 }], ['kettoslatas', 'latasValtozas', { akut_hirtelen: 2 }], ['latasi-zavarok', 'latasValtozas', { akut_hirtelen: 2, kronikus_fokozatos: 4 }],
+   ['derektaji-fajdalom', 'gerincNeuroDeficit', { neuro_deficit: 2 }], ['csipes', 'allergiaReakcio', { aktiv_anafilaxia: 1, korabbi_sulyos_reakcio: 2 }], ['alsovegtagi-fajdalom', 'borelfeketedes', { igen: 2 }], ['jaraszavar-ataxia', 'strokeTunetKezdet', { negy_es_fel_oran_belul: 2, tul_negy_es_fel_oran_vagy_megszunt: 3 }], ['erzeskieses-paraesthezia', 'strokeTunetKezdet', { negy_es_fel_oran_belul: 2, tul_negy_es_fel_oran_vagy_megszunt: 3 }],
+   ['fejserules', 'gerincRogzitesHosszu', { igen: 3 }]
+  ].concat(['szajon-at-torteno-tuladagolas', 'gyogyszerrel-torteno-visszaeles-mergezes'].map(function (p) { return [p, 'mergezesSzandek', { kiserlet_vagy_terv: 2, szokesveszely: 2, gondolat_terv_nelkul: 3 }]; }))
+  .forEach(function (t) { for (var v in t[2]) { var b = plusz(F, { vezetoPanaszId: t[0] }); b[t[1]] = v; egyezik(all, t[0] + ' ' + t[1] + '=' + v, b, t[2][v]); } });
+  [['tepett-szurt-seb', 'szajpadlasSzurtSeb', 6, 3], ['arc-trauma', 'szajpadlasSzurtSeb', 6, 3]].forEach(function (t) { var b = { eletkorEv: t[2], vezetoPanaszId: t[0] }; b[t[1]] = 'igen'; egyezik(all, 'gyermek ' + t[1], b, t[3]); all(szint(plusz(b, { eletkorEv: 45 })) > t[3], 'felnőttnél nem élhet ' + t[1]); });
+  ['neonatalis-sargasag', 'apnoes-periodus-csecsemonel'].forEach(function (p) { egyezik(all, '7 napnál fiatalabb ' + p, { eletkorHonap: 0, vezetoPanaszId: p, hetNaposnalFiatalabb: 'igen' }, 2); });
+  egyezik(all, 'gyermek veszélyes viselkedése', { eletkorEv: 10, vezetoPanaszId: 'a-gyermek-aggaszto-viselkedese', gyermekViselkedeszavar: 'veszelyes_onmagara_masokra' }, 1);
+  ['altalanos-gyengeseg', 'ajulas-ajulaskozeli-allapot', 'remeges', 'gorcsroham'].forEach(function (p) { egyezik(all, p + ' vércukor 2,5 tünettel', plusz(F, { vezetoPanaszId: p, vercukor: 2.5, vercukorTunet: 'van' }), 2); });
+});
+blokk('18. Alapszintek és testhő a források szerint', function (all) {
+  [['gazmergezes', 3], ['mellkasi-fajdalom-nem-sziv-eredetu', 3], ['eges', 4], ['legszomj', 3], ['hugyuti-fertozeses-panaszok', 4], ['a-beteg-szocialis-helyzetebol-adodo-panasz', 4], ['szekrekedes', 5], ['leguti-idegentest', 4]].forEach(function (t) { egyezik(all, 'alapszint ' + t[0], plusz(F, { vezetoPanaszId: t[0] }), t[1]); });
+  [['leguti-idegentest', 3], ['csuklas', 4], ['gyuru-eltavolitas', 4], ['huvelyfajdalom-viszketes', 4], ['fulfajas', 4], ['idegen-test-a-fulben', 4], ['idegen-test-az-orrban', 4]].forEach(function (t) { egyezik(all, 'gyermek alapszint ' + t[0], plusz(GY, { vezetoPanaszId: t[0] }), t[1]); });
+  egyezik(all, 'székrekedés fájdalommal', plusz(F, { vezetoPanaszId: 'szekrekedes', fajdalomPont: 2 }), 4);
+  egyezik(all, 'csecsemő apnoés periódusa', { eletkorHonap: 3, vezetoPanaszId: 'apnoes-periodus-csecsemonel' }, 3);
+  var H = { eletkorEv: 45, vezetoPanaszId: 'minor-panaszok' };
+  [[35.9, 'szeptikus', 2], [35.9, 'immunszupprimalt', 2], [35.9, 'sulyos_beteg', 3], [36, 'szeptikus', 5], [35.9, 'jo_altalanos', 5], [38, 'jo_altalanos', 4]].forEach(function (t) { egyezik(all, t[0] + ' °C ' + t[1], plusz(H, { temp: t[0], lazKullem: t[1] }), t[2]); });
+  egyezik(all, '35,9 °C, 3 SIRS, súlyos beteg', plusz(H, { temp: 35.9, hr: 95, rr: 22, lazKullem: 'sulyos_beteg' }), 2);
+  [[16, 38, 2], [45, 38, 2], [45, 37.9, 5], [10, 35.5, 2], [45, 35.5, 5]].forEach(function (t) { egyezik(all, t[0] + ' éves immunszupprimált ' + t[1] + ' °C', { eletkorEv: t[0], vezetoPanaszId: 'minor-panaszok', immunszupprimalt: true, temp: t[1] }, t[2]); });
+});
+blokk('19. A kötelező kérdések', function (all) {
+  var P = {}; KB.complaints.forEach(function (p) { P[p.id] = 1; });
+  KB.inputFields.forEach(function (f) { (f.kotelezoPanaszok || []).forEach(function (p) { all(P[p], f.id + ': ismeretlen panasz ' + p); all(!f.csakPanaszok || f.csakPanaszok.indexOf(p) >= 0, f.id + ': a kötelező kérdés nem jelenik meg ennél: ' + p); all(f.options && f.options.length > 1, f.id + ': nincs válasz'); }); });
+  KB.inputFields.forEach(function (f) { if (!f.options) return; var l = {}; f.options.forEach(function (o) { all(!l[o.label], f.id + ': ismétlődő válasz ' + o.label); l[o.label] = 1; }); });
 });
 print('\nÖSSZESEN ' + (osszHiba ? osszHiba + ' HIBA' : 'MINDEN RENDBEN'));
 if (osszHiba) quit(1);

@@ -19,21 +19,28 @@
     nem_alkalmazhato: '∅',
   };
   const STATUSZ_CIM = {
-    tuzelt: 'Teljesült — szintjavaslatot adott',
+    tuzelt: 'Teljesült',
     nem_teljesult: 'Kiértékelve, nem teljesült',
     nincs_adat: 'Hiányzó adat miatt nem értékelhető',
     nem_alkalmazhato: 'Erre a betegre nem vonatkozik',
   };
 
+  const FORRAS_NEV = { tankonyv: 'Tankönyv', jegyzet: 'Oktatói jegyzet (2022)', ctas: 'CTAS COT-2008', mstr: 'MSOTKE-MSTR munkacsoport posztere',
+    tek: 'SE Területi Ellátás Segédlet', utasitas: '4/2026. Igazgatói Utasítás, torlódási eljárásrend' };
   function forrasSzoveg(forras) {
     if (!forras || !forras.length) return 'nincs forráshivatkozás';
-    return forras.map(function (f) {
-      const nev = f.doc === 'tankonyv' ? 'Tankönyv' : f.doc === 'jegyzet' ? 'Oktatói jegyzet (2022)' : f.doc === 'ctas' ? 'CTAS COT-2008' : f.doc === 'mstr' ? 'MSOTKE-MSTR munkacsoport poszter' : f.doc === 'tek' ? 'SE Területi Ellátás Segédlet' : f.doc === 'utasitas' ? '4/2026. Igazgatói Utasítás — Torlódási eljárásrend' : f.doc;
-      if (f.page == null) return nev;
-      // A CTAS-forrás diasorból származik, de a "DIA" rövidítés a felületen a diasztolés
-      // vérnyomást is jelenti — ezért kiírjuk egyértelműen.
-      return f.doc === 'ctas' ? (nev + ', ' + f.page + '. dia') : (nev + ' ' + f.page + '. o.');
-    }).join('; ');
+    // Azonos forrás oldalai egy felsorolásban, ismétlés nélkül: „Tankönyv 65., 66., 83. o.”
+    const sorrend = [], oldalak = {};
+    forras.forEach(function (f) {
+      if (!oldalak[f.doc]) { oldalak[f.doc] = []; sorrend.push(f.doc); }
+      if (f.page != null && oldalak[f.doc].indexOf(f.page) < 0) oldalak[f.doc].push(f.page);
+    });
+    return sorrend.map(function (doc) {
+      const nev = FORRAS_NEV[doc] || doc, o = oldalak[doc];
+      if (!o.length) return nev;
+      // A CTAS-forrás diasorból származik. A „DIA” rövidítés a felületen a diasztolés vérnyomást jelentené, ezért kiírjuk.
+      return nev + ' ' + o.slice().sort(function (a, b) { return a - b; }).map(function (x) { return x + '.'; }).join(', ') + (doc === 'ctas' ? ' dia' : ' o.');
+    }).join(', ');
   }
 
   function el(tag, cls, szoveg) {
@@ -155,7 +162,7 @@
       });
       veg.appendChild(dontok);
     } else {
-      veg.appendChild(el('div', 'fa-veg-nincs', 'Nincs automatikus javaslat — egyetlen szabály sem teljesült. Töltse ki a hiányzó adatokat, vagy döntsön a folyamat alapján kézzel.'));
+      veg.appendChild(el('div', 'fa-veg-nincs', 'Egyetlen szabály sem teljesült, ezért nincs javaslat. Ellenőrizze a kitöltést, vagy soroljon be az MSTR szerint.'));
     }
     wrap.appendChild(veg);
     cel.appendChild(wrap);

@@ -1,153 +1,153 @@
-# Ellenőrzési jegyzőkönyv, MSTR Triázs Döntéstámogató v149
+# Ellenőrzési jegyzőkönyv, MSTR Triázs Döntéstámogató v150
 
-Dátum: 2026. december 22. A vizsgált változat a v149. Szabályai azonosak a v147-tel, csak a validálási mód kezelése és a szövegek változtak. A v146-hoz képest a döntési motor nem változott. A szabálykönyvben a lent felsorolt pontok változtak, ezeket a tankönyv és a jegyzet érintett oldalaival újra összevetettük, a többi szabály összevetése december 16-án készült. A gépi próbák mind újra lefutottak.
+Dátum: 2026. december 22. A kutatás előtti változat. A v149-hez képest a szabályok és a kérdések közelebb kerültek a forrásokhoz, a felület és a validálási mód hibái javultak.
 
-Ez technikai és forrásegyezési ellenőrzés. Azt mutatja meg, hogy az app azt csinálja, amit a forrásai és a követelményei előírnak. Azt nem mutatja meg, hogy valódi betegeknél mennyire pontos, azt a validálás fogja.
+Ez technikai és forrásegyezési ellenőrzés. Azt mutatja meg, hogy az app azt csinálja, amit a forrásai és a követelményei előírnak. Azt nem, hogy valódi betegeknél mennyire pontos, azt a validálás fogja.
 
-A vizsgálatot Claude (AI) végezte, a hibakeresés egy részét egy külön, a korábbi eredményeket nem ismerő AI-ügynök. Orvos vagy ápoló még nem nézte át ezt a változatot.
+Az ellenőrzést Claude (AI) végezte, több, egymás eredményét nem ismerő AI-ellenőrrel. A szabályok változásait orvosnak és MSTR-oktatónak még jóvá kell hagynia.
 
 ## Azonosítás
 
 | Fájl | SHA-256 |
 |---|---|
-| docs/index.html (az élő oldal) | `1ff4de7eee740cf22fa17f25c1b006dd6fd1b5cebc3e194064709830c3eccee2` |
-| app/js/engine.js (döntési motor, ebben a kiadásban nem változott) | `1937c8d8d23258515621a162d46f9045bd33956627745697bb95b58ce7068fd6` |
-| app/js/kb.js (szabálykönyv, 420 szabály) | `7d1c4b505fdf81860885e8db5e0fa24b941b2154d4963bef5aa5773f2d49e9bb` |
+| docs/index.html (az élő oldal) | `05b3b5b65ac8311c8ad04095cceb8d8e0bafec177c353f4ce6d65fe8d901ac1e` |
+| app/js/engine.js (döntési motor) | `dd4b995133c0b03e6bc8f9201802e55aeb46bd432ca4d15705031f60a3aeb49d` |
+| app/js/kb.js (szabálykönyv, 488 szabály) | `da7859800cad8320da5f2fcda3d9b14c68e02582f8a9e44e6dad3f4ee8caf493` |
 
 Az élő oldal akkor azonos ezzel a változattal, ha a letöltött fájl lenyomata megegyezik az elsővel.
 
 ## Hogyan ismételhető meg
 
-A motor és a szabályok, a projekt gyökeréből (macOS beépített `jsc` programja):
+A motor és a szabályok, a projekt gyökeréből, a macOS beépített `jsc` programjával:
 
 ```
 jsc app/tests/teljes_ellenorzes_jsc.js
+jsc app/tests/run_tests_jsc.js
 jsc app/tests/o2_alapertek_jsc.js
 jsc app/tests/stroke_idoablak_jsc.js
 ```
 
-A felület: az app mappát helyi kiszolgálóról megnyitva, a böngésző konzoljában a `felulet_ellenorzes.js` elején leírt módon: `funkciok()`, `run(1250, 7)`, `run(1250, 99)`, `panaszok(8, 11)`, `elrendezes()`.
+A felület: az app mappát helyi kiszolgálóról megnyitva, a böngésző konzoljában, a `felulet_ellenorzes.js` elején leírt módon: `funkciok()`, `run(1250, 7)`, `run(1250, 99)`, `panaszok(8, 11)`, `elrendezes()`.
 
 A véletlen esetek rögzített kezdőértékből készülnek, ezért minden futás ugyanazokat az eseteket adja.
 
 ## A döntés: mit kell tudnia és teljesül-e
 
-| Funkció | Cél | Követelmény | Próba | Eredmény |
-|---|---|---|---|---|
-| Szabálykönyv | minden szint visszakereshető legyen | egyedi azonosító, érvényes mező, szint és forrás minden szabálynál | 2511 szerkezeti vizsgálat | hibátlan |
-| Szabályok életbe lépése | ne legyen holt szabály | a feltétel teljesülésekor mind a 420 érvényesül | 824 vizsgálat | hibátlan |
-| Szint kiválasztása | a legsúlyosabb jel döntsön | a szint azonos egy külön megírt újraszámolóéval | 20 000 véletlen beteg | hibátlan |
-| Biztonsági irány | több adat ne enyhítsen | új válasz sosem ad enyhébb szintet | 13 344 vizsgálat, 5000 beteg | hibátlan |
-| Fájdalom | hely, jelleg és erősség szerinti szint | tankönyv 38. o., jegyzet 101. o. | 44 | hibátlan |
-| Tudatállapot | GCS 3-15 | tankönyv 25. o., CTAS | 26 | hibátlan |
-| Oxigénszint | 1-100%, krónikus értéknél szint nélkül | tankönyv 31. és 64. o. | 300 | hibátlan |
-| Nehézlégzés, keringés | fokozatok szerinti szint | tankönyv 32-33. és 64. o. | 10 | hibátlan |
-| Vérnyomás | magas érték tünettel és tünet nélkül, minden életkorban | tankönyv 46. o., CTAS 39. és 239. dia | 21 | hibátlan |
-| Láz | életkor és küllem szerint | tankönyv 35. és 70. o. | 15 | hibátlan |
-| Terhesség 20. hét után | 16-17 évesen is | tankönyv 80. o., CTAS 124. és 324. dia | 24 | hibátlan |
-| Vérhányás, cellulitis | módosítók szerint | CTAS 76. és 78. dia, jegyzet 100. és 145. o. | 8 | hibátlan |
-| Stroke | 4,5 órán belül 2, azon túl 3 | jegyzet 154. o. | 4 | hibátlan |
-| Források esetpéldái | a várt szint jöjjön ki | 75 eset | 75 | 74 egyezik, az eset_47 nem |
+| Funkció | Követelmény | Próba | Eredmény |
+|---|---|---|---|
+| Szabálykönyv | egyedi azonosító, érvényes mező, szint és forrás minden szabálynál | 3068 vizsgálat | hibátlan |
+| Szabályok életbe lépése | a feltétel teljesülésekor mind a 488 érvényesül | 960 | hibátlan |
+| Szint kiválasztása | a legsúlyosabb jel dönt, a szint azonos egy külön megírt újraszámolóéval | 20 000 véletlen beteg | hibátlan |
+| Biztonsági irány | új válasz sosem ad enyhébb szintet | 14 408 vizsgálat, 5000 beteg | hibátlan |
+| Fájdalom | tankönyv 38. o., jegyzet 101. o. | 44 | hibátlan |
+| Tudatállapot, GCS 3-15 | tankönyv 25. o., CTAS | 26 | hibátlan |
+| Oxigénszint 1-100% | tankönyv 31. és 64. o. | 300 | hibátlan |
+| Nehézlégzés, keringés | tankönyv 32-33. és 64. o. | 10 | hibátlan |
+| Magas vérnyomás, minden életkorban | tankönyv 46. o., CTAS 39. és 239. dia | 21 | hibátlan |
+| Láz | tankönyv 35. és 70. o. | 29 | hibátlan |
+| Terhesség a 20. hét után | tankönyv 80. o., CTAS 124. és 324. dia | 24 | hibátlan |
+| Vérhányás, cellulitis | CTAS 76. és 78. dia, jegyzet 100. és 145. o. | 8 | hibátlan |
+| Alapszintek és 36 °C alatti testhő | a lent felsorolt forráshelyek | 29 | hibátlan |
+| A v150 új kérdései | minden válasz a forrás szerinti szintet adja | 100 | hibátlan |
+| Kötelező kérdések | válasz vagy „A lapról nem derül ki” nélkül nincs eredmény | 389 | hibátlan |
+| Stroke | 4,5 órán belül 2, azon túl 3 (jegyzet 154. o.) | 4 | hibátlan |
+| Források esetpéldái | a várt szint jöjjön ki | 75 | 74 egyezik, az eset_47 nem |
 
 ## A felület: mit kell tudnia és teljesül-e
 
-| Funkció | Cél | Követelmény | Eredmény |
-|---|---|---|---|
-| Végigjárás | ne legyen zsákutca | 2500 véletlen és 1304 panaszonkénti végigjárás, mind a 163 panasszal, a kijelzett szint mindig a motoré | hibátlan |
-| Kérdések | súlyosbító kérdés ne maradjon ki | ami szintet emelhetne, az megjelenik | hibátlan |
-| Első megtekintés | kritikus jel azonnal döntsön | minden jel látszik, gyermekre vonatkozó jel felnőttnél újrakérdez | hibátlan |
-| Életkor | jó szabálysáv | 0-24 hónap vagy 2-120 év, tört és lehetetlen érték nem megy tovább | hibátlan |
-| Panaszkereső | minden panasz megtalálható | minden név és minden rokon értelmű szó elvezet a panaszhoz | hibátlan |
-| Mért értékek | elütés ne adjon szintet | lehetetlen érték és felcserélt vérnyomás megállít | hibátlan |
-| Panasz vagy érték javítása | régi válasz ne maradjon a döntésben | a már nem érvényes válasz az adatból és a naplóból is törlődik | hibátlan |
-| MedSol-lelet | gépelés helyett beillesztés | 15 formátum, két lelet nem keveredik, név, TAJ és KBA nem tárolódik | hibátlan, de csak mintaszövegeken |
-| Vissza, Enter, Esc | kiszámítható kezelés | az Enter csak beviteli helyzetben lép tovább, az Esc bezár | hibátlan |
-| Félretett beteg | két beteg ne keveredjen | korral jelölve, visszatölthető és javítható | hibátlan |
-| Előzmények | kész beteg ne vesszen el | újratöltés, Tudástár és betegváltás után is bekerül | hibátlan |
-| Félbehagyott felvétel | ne folytatódjon észrevétlenül | két óránál régebbinél az app rákérdez | hibátlan |
-| Mi fáj? | több fájdalomnál visszakereshető legyen, melyikre vonatkozik a pontszám | nem kötelező szabad szöveg, a naplóban és az összegzésben megjelenik, a szintet nem változtatja | hibátlan |
-| Összegzés vágólapra | visszakereshető dokumentáció | szint, döntő szabály, forrás és verziószám benne van | hibátlan |
-| Elrendezés | telefonon és monitoron is olvasható | 320, 375, 768 és 1280 képpont szélesen nincs kilógó szöveg, a kontraszt eléri a WCAG AA értéket | hibátlan |
-| Adatvédelem | adat ne hagyja el a készüléket | futás közben nincs külső lekérés, a fájl hálózat nélkül is működik | hibátlan |
+| Funkció | Követelmény | Eredmény |
+|---|---|---|
+| Végigjárás | 2500 véletlen és 1304 panaszonkénti végigjárás mind a 163 panasszal zsákutca nélkül, a kijelzett szint mindig a motoré | hibátlan |
+| Kérdések | ami szintet emelhetne, az megjelenik, a nemleges válasz sem hiányzik | hibátlan |
+| Válaszgombok | a sorrendjük kattintásra nem változik, 163 panasz felnőttnél és gyermeknél, 2584 kattintás | hibátlan |
+| Első megtekintés | minden jel látszik, gyermekre vonatkozó jel felnőttnél újrakérdez | hibátlan |
+| Életkor | 0-24 hónap vagy 2-120 év, tört és lehetetlen érték nem megy tovább | hibátlan |
+| Panaszkereső | minden név és rokon értelmű szó elvezet a panaszhoz, az Enter a kijelölt panaszt választja | hibátlan |
+| Mért értékek | lehetetlen érték és felcserélt vérnyomás megállít, görgetés és dupla kattintás nem ír át adatot, 5202 dupla kattintással is próbálva | hibátlan |
+| Hiányzó adat | a fájdalom „nem értékelhető”, a GCS összpontszámként is megadható, az eredmény jelzi, mi hiányzik | hibátlan |
+| Panasz vagy érték javítása | a már nem érvényes válasz az adatból és a naplóból is törlődik | hibátlan |
+| MedSol-lelet | 15 formátum, két lelet nem keveredik, a név, a TAJ, a KBA és a születési dátum nem tárolódik | hibátlan, de csak mintaszövegeken |
+| MedSolba másolt szöveg | a beírt értékek, a válaszok, a szint és az indoka, folyó szövegként | 605 válaszra hibátlan |
+| Félretett beteg, előzmények | két beteg nem keveredik, kész beteg nem vész el | hibátlan |
+| Félbehagyott felvétel | két óránál régebbinél az app rákérdez, válasz nélkül sem vész el | hibátlan |
+| Validálási mód | sorszám és jelölők, eredmény nélküli eset is lezárható, az első eredmény és a javítások száma megmarad, törölt eset nem kerül vissza | hibátlan |
+| Export | 1000 egymás után bevitt eset hiánytalan, 40 oszlop, táblázatkezelőben (LibreOffice) és elemzőprogramban (Python) is megnyílik | hibátlan |
+| Elrendezés | 320, 375, 768, 1024, 1280 és 1920 képpont szélesen nincs kilógó szöveg, a kontraszt eléri a WCAG AA értéket | hibátlan |
+| Böngészők | Chrome, a Safari motorja (asztali és telefonméret), Firefox | hibátlan |
+| Adatvédelem | futás közben nincs külső lekérés, a fájl hálózat nélkül is működik | hibátlan |
 
 ## Egyezés a forrásokkal
 
-A szabályok teljes listája feltétellel, szinttel és oldalszámmal a [szabalylista.csv](szabalylista.csv) fájlban van, Excelben megnyitható.
+A szabályok teljes listája feltétellel, szinttel és oldalszámmal a [szabalylista.csv](szabalylista.csv) fájlban van.
 
-- A 150 alapszintből 140 gépi összevetéssel egyezik a CTAS táblájával. Nyolcnál hiányzott a diaszám, ezeket megkerestem és egyeznek. Kettő tudatos eltérés: a gyermek járászavara és az arc trauma.
-- A csak CTAS-ra hivatkozó 17 további szabály diánként ellenőrizve, egy kivétellel egyezik. A kivétel a delirium tremens.
-- 43 magyar forrású szabály szövegét soronként vetettem össze a forrással. Egy valódi hibát találtam (cellulitis közepes fájdalommal), javítva.
-- A többi magyar forrású szabálynál csak gépi kulcsszó-egyezést néztem a hivatkozott oldallal. Ezeket ebben a körben nem olvastam végig soronként.
-- Öt szabálynál van oldalszám nélküli hivatkozás is, a listában jelölve.
+- A v149 mind a 420 szabályát négy ellenőr vetette össze egyenként a hivatkozott oldallal, táblázatoknál az oldal képével is. A jelzett eltéréseket két másik próbálta megcáfolni. A megmaradt eltérésekből lett a v150.
+- A v150 új és módosult szabályait újabb három ellenőr nézte át a forrásban. A három forrásellenőr 44 eltérést jelzett, ezek közül kettő volt súlyos, a járászavar stroke-időablaka és a nem sérüléses amputáció. Egy másik ellenőr 19 kitalált triázslapot vitt be, mind a 396 adat egyezett, 20 kezelési nehézséget jelzett. A programkód ellenőre kb. 9300 véletlen végigkattintásból és 12 000 véletlen betegből 25 hibát talált, közülük hét súlyos volt. Az élő használatot utánzó ellenőr 103 kitalált beteget vitt végig, 102 a várt szintet kapta, 18 jelzése volt, köztük három súlyos. Mindegyik jelzést átnéztük, a hibákat kijavítottuk és a javítás után a próbákat megismételtük.
+- 60 000 véletlen betegnél, a két változatban közös kérdésekkel, a v150 egyszer sem adott a v149-nél enyhébb szintet, egy kérdés kivételével. A szociális helyzetből adódó panasznál a bántalmazás kérdését egy másik, ugyanazt a szintet adó kérdés váltotta.
 
-## Amit a v146-ban változtattunk
+## Az app saját szabályai
 
-- Új, nem kötelező „Mi fáj?” mező a fájdalom lépésben (legfeljebb 120 karakter). Csak dokumentáció, szabály nem használja.
-- 320 képpont széles kijelzőn a panaszkategóriák 3 képponttal kilógtak, javítva.
-- A felületi próba az első végigjárást üres tárolónál tévesen elakadásnak jelezte, a próba javítva.
+Tizenhárom szabálynál a szintet az app határozza meg, mert a forrás nem ad szintet, vagy enyhébbet ad. Ha csak ilyen szabály döntött, az eredmény és az export jelzi.
 
-## Amit a v145-ben javítottunk
+| Szabály | Szint |
+|---|---|
+| Légzésszám 30-tól, 9 alatt | 3 |
+| Légzésszám 21-29 | 4 |
+| Pulzus 131-től, 40 alatt | 3 |
+| Pulzus 111-130 | 4 |
+| Szisztolés vérnyomás 70-ig, 71-80 | 2 |
+| Testhő 35 °C alatt | 3 |
+| A légzésszám, a pulzus és a testhő együttes pontszáma legalább 4 (tankönyv 86. o., MEWS) | 2 |
+| Delirium tremens | 1 |
+| Zajló anafilaxia | 1 |
+| Hirtelen kettőslátás (a CTAS 132. dia 3-at ad) | 2 |
 
-Szintet érintő javítások:
-- cellulitis közepes, heveny, perifériás fájdalommal: 4 helyett 3 (jegyzet 100. o.)
-- friss, piros vérhányás a Hányás, hányinger panasznál is 2 (CTAS 76. és 276. dia)
-- a magas vérnyomás és a 20. hét utáni terhesség szabályai 18 év alatt is élnek (CTAS 239. és 324. dia)
-- javított oxigénszint vagy megváltoztatott panasz után a régi válasz már nem befolyásolja a szintet
-- lehetetlen mért értékkel nem lehet továbbmenni
-- egymás után beillesztett két lelet értékei nem keverednek
+## Amit a v150-ben változtattunk
 
-A felületen:
-- az Enter a Vissza gombon nem lép előre
-- a kész beteg nem tűnik el az Előzményekből
-- a félretett betegek megkülönböztethetők
-- az azonosítót tartalmazó leletsorok egészben kimaradnak
-- a 3-as szint sárgáján sötét szám van, a többi szín kontrasztja is nőtt, nyomtatásban is
-- a lábléc a CTAS-t is megnevezi forrásként
+Szabályok:
 
-## Amit a v149-ben változtattunk
+1. Alapszint, a hazai tananyag szerint: légszomj 4 helyett 3 (jegyzet 172. o.), nem szív eredetű mellkasi fájdalom 5 helyett 3 (jegyzet 53. és 285. o.), gázmérgezés 4 helyett 3 (jegyzet 302. o.), égés 5 helyett 4 (jegyzet 287. o.), húgyúti fertőzéses panaszok 5 helyett 4 (tankönyv 27. o.), szociális helyzetből adódó panasz 5 helyett 4 (jegyzet 306. o.), székrekedés fájdalommal 4 (tankönyv 27. o.).
+2. Új keletű zavartság: 3 helyett 2 (jegyzet 50. és 56. o.).
+3. 36 °C alatti testhő: szeptikus küllemmel vagy immunszupprimált betegnél 2, súlyos beteg benyomásánál 3, szapora pulzussal és légzéssel 2 (tankönyv 35-36. és 70. o.).
+4. Felnőttnél a pontosan 38,0 °C is legalább 4, bármely panasznál (tankönyv 35. o.).
+5. Meglévő szabályok más panasznál is élnek: vércukor ájulásnál, gyengeségnél, görcsnél és remegésnél, bőrelfeketedés végtagfájdalomnál és duzzanatnál, stroke-időablak járászavarnál és érzészavarnál, gerincrögzítés fejsérülésnél, anafilaxia csípésnél, neurológiai kiesés deréktáji fájdalomnál.
+6. Új kérdések a forrás szintet adó jeleire, például mérgezés szándéka, áthatoló sérülés helye, torokfájás nyáladzással, orrvérzés, végtag ér- vagy idegtünete, szemsérülés, láz petechiával.
+7. Gyermeknél az apnoés periódus és légúti idegen test 3, hat panasz alapszintje 4, 36 °C alatti testhő immunszupprimált betegnél 2.
+8. 220 Hgmm feletti szisztolés vagy 130 feletti diasztolés vérnyomás bármely panasznál legalább 3, fejfájás, hányinger, nehézlégzés vagy mellkasi fájdalom mellett 2, ugyanezeknél 200-220 vagy 110-130 Hgmm között 3 (tankönyv 46. és 79. o., jegyzet 99-100. o.).
+9. A láz kérdései csak mért, kóros testhőnél jelennek meg, 16 éves kortól a felnőtt kérdés szól.
+10. A kérdések és válaszok szövege a forrás jeleit is megadja, például az immunszupprimált állapotok listáját.
 
-A MedSolba másolt szöveg folyó szöveg lett. Csak a beírt értékeket, a kiválasztott válaszokat, a szintet és annak indokát tartalmazza. A hiányzó mérések, a szabálynevek, a forrásoldalak és az app verziója nem kerülnek bele, ezek az eredménylapon, illetve a validálási exportban láthatók. A validálási módnál a felirat kimondja, hogy az esetek csak az adott böngészőben vannak meg, ezért naponta exportálni kell. A besorolás nem változott. Állandó cím: /v149/.
+Felület és validálási mód:
 
-## Amit a v148-ban változtattunk
+1. Eredménylapon törölt validálási eset nem kerül vissza a listára, a kész eset sorszáma csak kérdés után írható át, a módosított kész eset javítása nem vész el.
+2. Görgetés, dupla kattintás és a keresőben nyomott Enter nem ír át és nem ugrik át adatot, a válaszgombok kattintás után sem cserélnek helyet.
+3. 8 és 24 hónapos lázas gyermeknél a gyermekkérdés jelenik meg.
+4. Eredmény nélküli eset is lezárható, a fájdalom „nem értékelhető”, a GCS összpontszámként is megadható.
+5. A papírlapból ki nem derülő adat jelölhető, a nem megadható.
+6. A beillesztett lelet szövege nem marad a böngészőben, a beírt TAJ- és telefonszámot az app kiszűri.
+7. Minden kérdésre lehet nemmel felelni, ezért a „nincs megválaszolva” lista csak a valóban kihagyott kérdést mutatja.
+8. Ha a böngésző tárolója betelik vagy két lapon fut az app, figyelmeztet.
 
-A validálási mód az első lépésnél látható sávból be- és kikapcsolható, rövid magyarázattal. A besorolás nem változott. Állandó cím: /v148/.
+Állandó cím: /v150/. A korábbi változatok a /v147/, /v148/ és /v149/ címen változatlanul elérhetők, a bennük talált hibákkal együtt. Vizsgálathoz csak a legújabb változat használható.
 
-## Amit a v147-ben változtattunk
-
-Szabályok, a forrásokhoz igazítva:
-
-1. 71-80 Hgmm szisztolés érték: MSTR 3 helyett 2. A tankönyv 33. oldala az indokolatlanul alacsony vérnyomást instabilitásnak (MSTR 2) tekinti, MSTR 3-at csak normál tartományon belül ad.
-2. 220 feletti szisztolés vagy 130 feletti diasztolés érték felnőttnél bármely panasznál legalább MSTR 3 (tankönyv 79. o., bokasérüléses példa). Eddig csak a Hipertenzió panasznál működött.
-3. 32 fok alatti mért testhő legalább MSTR 2, ha külön maghőmérséklet nincs megadva (tankönyv 79. o.). A maghőmérséklet kérdése a fulladásközeli állapotnál is megjelenik.
-4. 75 év felett a pontosan 38,0 fok is láz (tankönyv 35. o.).
-5. 81-100 Hgmm-nél és 220/130 felett figyelmeztetés jelzi, mit kell még megítélni. A szintet ezek nem változtatják.
-6. A delirium tremens külön válasz lett, továbbra is MSTR 1, saját szabályként megjelölve.
-
-Felület: validálási mód (esetsorszám, mentés, CSV-export), a hiányzó mérések és a válasz nélküli kérdések jelzése az eredménynél és az összegzésben, pontosított felirat az első lépésnél.
-
-Állandó cím: a v147 a /v147/ címen később is változatlanul elérhető.
-
-## A korábbi hét nyitott kérdés
+## Eldöntött szakmai kérdések
 
 | Kérdés | Döntés a források alapján |
 |---|---|
 | Pontosan 38,0 fok felnőttnél | láz (tankönyv 35. o.). A SIRS-kritérium 38 felett marad, mert a forrás ott így adja meg |
-| Delirium tremens | egyik forrás sem ad rá szintet. Bizonytalanság esetén felfelé: 1 marad, jelölve |
-| Saját szabályok a mért értékekre | maradnak, az eredmény jelzi őket. A 71-80 Hgmm szintje módosult |
-| eset_47 | 3 marad. A példa szövege 4-et vár, de a 6 évesek táblázata szerint a 24-es légzésszám és a 110-es pulzus a normál sáv felett van (tankönyv 96. o.) |
-| Cyanosissal járó köhögés, 5-25 százalékos égés | 1, illetve 3 marad (jegyzet 275. o., CTAS 5-25% BSA) |
-| Pontosan 3 hónap és 3 év | a sávok a forrásban átfednek, a szigorúbb marad |
-| Cellulitis erős fájdalommal | 3 marad, külön szintet a forrás nem ad |
+| Stroke 4,5 órán túl | 3 (jegyzet 154. o., tankönyv 47. o.) |
+| Delirium tremens | egyik forrás sem ad rá szintet, bizonytalanság esetén a súlyosabb irány az irányadó, ezért 1, saját szabályként jelölve |
+| Fulladásközeli állapot | 3, a vitális értékek ennél súlyosabbat adhatnak |
+| eset_47 | 3. A példa szövege 4-et vár, de a 6 évesek táblázata szerint a 24-es légzésszám és a 110-es pulzus a normál sáv felett van (tankönyv 96. o.) |
+| Cyanosissal járó köhögés, 5-25 százalékos égés | 1, illetve 3 (jegyzet 275. o., CTAS 5-25% BSA) |
+| Pontosan 3 hónap és 3 év | a sávok a forrásban átfednek, a szigorúbb érvényes |
+| Cellulitis erős fájdalommal | 3, külön szintet a forrás nem ad |
 
-Ezeket klinikai szakembernek jóvá kell hagynia a validálás előtt.
+Ezeket a validálás előtt klinikai szakembernek is jóvá kell hagynia.
 
 ## Ismert korlátok
 
-- A validálási esetek csak az adott böngészőben tárolódnak. A böngészési adatok törlése ezeket is törli, ezért naponta érdemes exportálni.
-- Az esetsorszámnál az app csak a TAJ-szám formájú számot utasítja el, nevet nem ismer fel.
-- A „Mi fáj?” mezőbe elvileg név is beírható. A mező alatti szöveg kéri, hogy ne írjanak be nevet és TAJ-számot, de az app ezt nem szűri. A szöveg csak az adott készüléken tárolódik.
-- Ha ugyanazon a készüléken két lapon fut az app, a folyamatban lévő betegnél az utolsó mentés felülírja a másikat. Egyszerre egy lapot érdemes használni.
-- Valódi MedSol-exporttal nem próbáltuk.
-- Képernyőolvasóval nem próbáltuk, csak a feliratok meglétét ellenőriztük.
-- A böngészős próba Chrome-ban futott. Safariban, Firefoxban és valódi telefonon nem.
+- A validálási esetek csak az adott böngészőben tárolódnak, a böngészési adatok törlése ezeket is törli. Naponta exportálni kell.
+- A „Mi fáj?” és a megjegyzés mezőbe név is beírható. A felirat kéri, hogy ne írjanak be nevet, de az app csak a TAJ- és a telefonszámot szűri ki.
+- Ha ugyanazon a készüléken két böngészőlapon fut az app, a folyamatban lévő betegnél az utolsó mentés felülírja a másikat. Az app erre figyelmeztet, egyszerre egy lapot kell használni.
+- Valódi MedSol-exporttal, valódi telefonon és képernyőolvasóval nem próbáltuk.
 - A kikapcsolt modulokat (`?teljes=1`) csak indulásra néztük, ezek nem részei a validálásnak.

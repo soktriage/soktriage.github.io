@@ -100,6 +100,7 @@
   // Gyermek HR/RR sáv → szint a kb.vitalBands "kiertekeles" logikája szerint:
   //  <b1→1, b1..b2-1→2, b2..b3-1→3, b3..b4→normál(null), b4+1..b5→3, b5+1..b6→2, >b6→1
   function hasznalt0(row, val) { return { eletkor: row.eletkor, ertek: val, savhatarok: [row.b1, row.b2, row.b3, row.b4, row.b5, row.b6] }; }
+  function savErtek(band, val) { return (band.param === 'hr' ? 'Pulzus ' : 'Légzésszám ') + val + '/perc'; }
   function savSzint(ertek, row) {
     if (ertek < row.b1) return 1;
     if (ertek < row.b2) return 2;
@@ -201,7 +202,7 @@
         }
         var kh = szarmaztatott.eletkorHonap, val = beteg[band.param];
         if (kh == null || val == null) {
-          rogzit(lepes, szabaly, 'nincs_adat', { eletkorHonap: kh, ertek: val == null ? null : val }, null, 'Életkor és ' + band.param.toUpperCase() + ' szükséges'); return;
+          rogzit(lepes, szabaly, 'nincs_adat', { eletkorHonap: kh, ertek: val == null ? null : val }, null, 'Az életkor és ' + (band.param === 'hr' ? 'a pulzus' : 'a légzésszám') + ' kell hozzá.'); return;
         }
         var row = null;
         for (var i = 0; i < band.rows.length; i++) {
@@ -217,9 +218,8 @@
         if (band.mervadoMaxHonap != null && kh >= band.mervadoMaxHonap) {
           if (lvl != null) {
             figyelmeztetesek.push({ tipus: 'sav_tanacsado', szabalyId: szabaly.id,
-              szoveg: band.param.toUpperCase() + ' = ' + val + ' — a gyermek referenciatáblázat ' + row.eletkor +
-                ' sora szerint ez MSTR ' + lvl + ' lenne. Ennél a betegnél a felnőtt referenciaértékek élnek; ' +
-                'ha klinikailag indokolt, a besorolás felfelé módosítható.',
+              szoveg: savErtek(band, val) + ': a gyermektáblázat ' + row.eletkor + ' sora szerint ez MSTR ' + lvl + ' lenne. ' +
+                'Ennél a betegnél a felnőtt értékek az irányadók. Ha klinikailag indokolt, soroljon súlyosabb szintre.',
               forras: band.source || [] });
           }
           rogzit(lepes, szabaly, 'nem_alkalmazhato', hasznalt0(row, val), null,
@@ -227,8 +227,8 @@
           return;
         }
         var hasznalt = hasznalt0(row, val);
-        if (lvl == null) rogzit(lepes, szabaly, 'tuzelt', hasznalt, null, 'Normál tartomány (' + row.b3 + '–' + row.b4 + ') → 4-5, más módosító dönt');
-        else rogzit(lepes, szabaly, 'tuzelt', hasznalt, lvl, band.param.toUpperCase() + '=' + val + ' a(z) ' + row.eletkor + ' korcsoport sávjai szerint → MSTR ' + lvl);
+        if (lvl == null) rogzit(lepes, szabaly, 'tuzelt', hasznalt, null, 'Normál tartomány (' + row.b3 + '-' + row.b4 + '), önmagában nem ad szintet.');
+        else rogzit(lepes, szabaly, 'tuzelt', hasznalt, lvl, savErtek(band, val) + ', a gyermektáblázat ' + row.eletkor + ' sora szerint MSTR ' + lvl + '.');
       });
     });
 
@@ -243,7 +243,7 @@
       if (panasz && panasz.defaultLevel != null) {
         szint = panasz.defaultLevel;
         dontoSzabalyok = [{ szabalyId: 'panasz_alapszint', nev: 'Vezető panasz alapszintje: ' + panasz.name, szint: szint, forras: panasz.source || [] }];
-        trace.push({ lepes: '1. Kritikus megjelenés / azonnali besorolás', szabalyId: 'panasz_alapszint', nev: 'Vezető panasz alapszintje', feltetelSzoveg: 'Egyetlen módosító sem tüzelt — a panasz alapszintje érvényes', statusz: 'tuzelt', hasznaltAdatok: { vezetoPanaszId: beteg.vezetoPanaszId }, javasoltSzint: szint, forras: panasz.source || [], megjegyzes: '' });
+        trace.push({ lepes: '1. Kritikus megjelenés / azonnali besorolás', szabalyId: 'panasz_alapszint', nev: 'Vezető panasz alapszintje', feltetelSzoveg: 'Más szabály nem teljesült, a panasz alapszintje érvényes.', statusz: 'tuzelt', hasznaltAdatok: { vezetoPanaszId: beteg.vezetoPanaszId }, javasoltSzint: szint, forras: panasz.source || [], megjegyzes: '' });
       }
     }
 
