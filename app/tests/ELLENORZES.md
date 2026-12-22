@@ -1,6 +1,6 @@
-# Ellenőrzési jegyzőkönyv, MSTR Triázs Döntéstámogató v148
+# Ellenőrzési jegyzőkönyv, MSTR Triázs Döntéstámogató v149
 
-Dátum: 2026. december 22. A vizsgált változat a v148. Szabályai azonosak a v147-tel, csak a validálási mód kezelése változott. A v146-hoz képest a döntési motor nem változott. A szabálykönyvben a lent felsorolt pontok változtak, ezeket a tankönyv és a jegyzet érintett oldalaival újra összevetettük, a többi szabály összevetése december 16-án készült. A gépi próbák mind újra lefutottak.
+Dátum: 2026. december 22. A vizsgált változat a v149. Szabályai azonosak a v147-tel, csak a validálási mód kezelése és a szövegek változtak. A v146-hoz képest a döntési motor nem változott. A szabálykönyvben a lent felsorolt pontok változtak, ezeket a tankönyv és a jegyzet érintett oldalaival újra összevetettük, a többi szabály összevetése december 16-án készült. A gépi próbák mind újra lefutottak.
 
 Ez technikai és forrásegyezési ellenőrzés. Azt mutatja meg, hogy az app azt csinálja, amit a forrásai és a követelményei előírnak. Azt nem mutatja meg, hogy valódi betegeknél mennyire pontos, azt a validálás fogja.
 
@@ -10,7 +10,7 @@ A vizsgálatot Claude (AI) végezte, a hibakeresés egy részét egy külön, a 
 
 | Fájl | SHA-256 |
 |---|---|
-| docs/index.html (az élő oldal) | `342a99aa6d4d8dd0f48b588120e2f2e5b6231f4ae3b56324f4386cfd60ac78ed` |
+| docs/index.html (az élő oldal) | `1ff4de7eee740cf22fa17f25c1b006dd6fd1b5cebc3e194064709830c3eccee2` |
 | app/js/engine.js (döntési motor, ebben a kiadásban nem változott) | `1937c8d8d23258515621a162d46f9045bd33956627745697bb95b58ce7068fd6` |
 | app/js/kb.js (szabálykönyv, 420 szabály) | `7d1c4b505fdf81860885e8db5e0fa24b941b2154d4963bef5aa5773f2d49e9bb` |
 
@@ -103,6 +103,10 @@ A felületen:
 - az azonosítót tartalmazó leletsorok egészben kimaradnak
 - a 3-as szint sárgáján sötét szám van, a többi szín kontrasztja is nőtt, nyomtatásban is
 - a lábléc a CTAS-t is megnevezi forrásként
+
+## Amit a v149-ben változtattunk
+
+A MedSolba másolt szöveg folyó szöveg lett. Csak a beírt értékeket, a kiválasztott válaszokat, a szintet és annak indokát tartalmazza. A hiányzó mérések, a szabálynevek, a forrásoldalak és az app verziója nem kerülnek bele, ezek az eredménylapon, illetve a validálási exportban láthatók. A validálási módnál a felirat kimondja, hogy az esetek csak az adott böngészőben vannak meg, ezért naponta exportálni kell. A besorolás nem változott. Állandó cím: /v149/.
 
 ## Amit a v148-ban változtattunk
 

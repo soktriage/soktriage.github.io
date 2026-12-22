@@ -215,5 +215,15 @@ blokk('14. Kiadás egysége', function (all) {
 var elteres = KB.cases.filter(function (c) { return c.expected_level != null && c.inputs && szint(c.inputs) !== c.expected_level; }).map(function (c) { return c.id; });
 print((elteres.join() === 'eset_47' ? 'OK    ' : 'HIBA  ') + '15. Forrás esetpéldái: ' + KB.cases.length + ' eset, eltér: ' + (elteres.join(', ') || 'egy sem') + ' (az eset_47 nyitott szakmai kérdés)');
 if (elteres.join() !== 'eset_47') osszHiba++;
+blokk('16. MedSol-szöveg: minden választ kiír vagy tudatosan kihagy', function (all) {
+  var wz = read('./app/js/wizard.js'), i = wz.indexOf('var MEDSOL_SZOVEG = '), T = eval('(' + wz.slice(i + 20, wz.indexOf('};', i) + 1) + ')');
+  KB.inputFields.forEach(function (f) {
+    if (f.type === 'number') return;
+    (f.options ? f.options.map(function (o) { return o.value; }) : [true, false]).forEach(function (v) {
+      all(T[f.id] && T[f.id][String(v)] !== undefined, f.id + '=' + v + ' szövege hiányzik');
+      if (T[f.id] && T[f.id][String(v)]) all(!/MSTR|\(|→|—/.test(T[f.id][String(v)]), f.id + '=' + v + ' gépies');
+    });
+  });
+});
 print('\nÖSSZESEN ' + (osszHiba ? osszHiba + ' HIBA' : 'MINDEN RENDBEN'));
 if (osszHiba) quit(1);

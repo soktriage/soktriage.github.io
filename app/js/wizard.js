@@ -2120,7 +2120,7 @@
 
   // Az app változatszáma: az összegzésbe is bekerül, hogy utólag látszódjon, melyik változat sorolt be.
   // Kiadáskor az index.html ?v= számával együtt léptetendő.
-  var APP_VERZIO = '148';
+  var APP_VERZIO = '149';
 
   // Az app SAJÁT szabályai: a mérési sávok a tankönyv MEWS-táblájából valók (86. o.), de azt,
   // hogy egy sáv melyik MSTR-szintet adja, az app határozza meg, nem az MSTR.
@@ -2136,52 +2136,146 @@
   }
   var SAJAT_MEGJEGYZES = 'Ezt a szintet az app saját szabálya adta, nem az MSTR.';
 
-  function osszegzoSzoveg(er) {
-    var so = [];
-    var d = new Date();
-    function p2(n) { return ('0' + n).slice(-2); }
-    so.push('MSTR TRIÁZS — ' + d.getFullYear() + '.' + p2(d.getMonth() + 1) + '.' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()));
-    var azon = [];
-    if (S.azon.nev) azon.push(S.azon.nev);
-    if (S.azon.id) azon.push('azonosító: ' + S.azon.id);
-    if (S.beteg.korKat) azon.push(korKatFelirat(S.beteg.korKat));
-    else if (S.beteg.eletkorEv != null) azon.push(S.beteg.eletkorEv + ' év');
-    else if (S.beteg.eletkorHonap != null) azon.push(S.beteg.eletkorHonap + ' hónapos');
-    if (azon.length) so.push('Beteg: ' + azon.join(' · '));
-    if (S.azon.staff) so.push('Triázs ápoló: ' + S.azon.staff);
-    var pn = panaszNeve(); if (pn) so.push('Vezető panasz: ' + pn);
-    var vit = [];
-    if (S.beteg.hr != null) vit.push('HR ' + S.beteg.hr + '/min');
-    if (S.beteg.rr != null) vit.push('Légzés ' + S.beteg.rr + '/min');
-    if (S.beteg.spo2 != null) vit.push('SpO₂ ' + S.beteg.spo2 + '%');
-    if (S.beteg.sys != null || S.beteg.dia != null) {
-      // Ha csak az egyik érték van meg, azt is ki kell írni — a triázs-döntést a
-      // szisztolés érték hordozza, és eddig kimaradt az összegzésből, ha nem volt diasztolés.
-      vit.push('RR ' + (S.beteg.sys != null ? S.beteg.sys : '?') + '/' +
-               (S.beteg.dia != null ? S.beteg.dia : '?') + ' Hgmm');
+  // A MedSolba másolt szöveg megfogalmazásai (mező → válasz → szöveg, null: nem írjuk ki).
+  // Új válaszlehetőségnél ide is kell szöveg, a teljes_ellenorzes_jsc.js 16. pontja jelzi, ha hiányzik.
+  var MEDSOL_SZOVEG = {
+    kritikusMegjelenes: {"nincs": "ránézésre nem kritikus", "vitalis_distressz": "nyilvánvaló vitális distressz, periarreszt", "csak_fajdalomra_reagal": "csak fájdalomra reagál", "aktiv_gorcs": "zajló görcsroham", "leszurkult_ernyedt": "leszürkült, erőtlen, merev tekintetű", "cianotikus_marvanyozott": "cianotikus vagy márványozott bőr", "etel_elutasitas_letargia": "nem eszik, érdektelen, letargiás vagy izomtónusa csökkent"},
+    legzesiJelek: {"sulyos": "súlyos nehézlégzés", "kozepes": "közepes nehézlégzés", "enyhe": "enyhe nehézlégzés", "nincs": "nehézlégzés nincs"},
+    nehezlegzesFok: {"sulyos": "súlyos nehézlégzés", "kozepes": "közepes nehézlégzés", "enyhe": "enyhe nehézlégzés", "nincs": "nehézlégzés nincs"},
+    keringesiAllapot: {"sokk": "sokkos", "instabil": "keringése instabil", "stabil_potencialisan": "keringése stabil, de instabillá válhat", "normal": "keringése stabil"},
+    lazKullem: {"immunszupprimalt": "lázas, immunszupprimált", "szeptikus": "lázas, szeptikus benyomást kelt", "sulyos_beteg": "lázas, súlyos beteg benyomását kelti", "jo_altalanos": "lázas, jó általános állapotú"},
+    verzesSulyossag: {"eletet_vegtagot_veszelyezteto": "életet vagy végtagot veszélyeztető vérzés", "mersekelt_enyhe": "mérsékelt vagy enyhe vérzés", "izuleti_haemarthros": "ízületi bevérzés gyanúja"},
+    serulesMagasRizikoju: {"true": "magas kockázatú sérülési mechanizmus", "false": "nem magas kockázatú sérülési mechanizmus"},
+    fajdalomLokalizacio: {"centralis": "centrális", "periferias": "perifériás"},
+    fajdalomJelleg: {"akut": "heveny", "kronikus": "krónikus"},
+    relativO2Eses: {"true": "szaturációja legalább 10%-kal a megszokott alatt", "false": "szaturációja nem esett 10%-ot a megszokotthoz képest"},
+    o2Akut: {"akut": "a szaturáció esése új keletű", "kronikus": "krónikusan alacsony vagy ismeretlen alapszaturáció"},
+    gyermekKullem: {"beteg": "lázas, betegnek tűnik", "nembeteg": "lázas, nem tűnik betegnek"},
+    immunszupprimalt: {"true": "immunszupprimált", "false": "nem immunszupprimált"},
+    stridor: {"nincs": "stridor nincs", "hallhato": "hallható stridor", "kifejezett": "kifejezett stridor", "elzarodott": "veszélyeztetett vagy elzáródott légút"},
+    csecsemoApnoe: {"nincs": "apnoe nem volt", "most": "jelenleg vagy felvételkor apnoe", "ujkeletu": "újkeletű apnoe vagy nehézlégzés", "kortortenet": "korábban volt apnoéja, most panaszmentes"},
+    vigasztalhatatlanSiras: {"nincs": "nem sír vagy megnyugtatható", "ingerlekeny_megnyugtathato": "ingerlékeny, de megnyugtatható", "vigasztalhatatlan_stabil_vitalis": "vigasztalhatatlanul sír, vitális értékei stabilak", "vigasztalhatatlan_koros_vitalis": "vigasztalhatatlanul sír, vitális értékei kórosak"},
+    izomtonus: {"normal": "izomtónusa normális", "csokkent_tonus": "izomtónusa csökkent", "tonustalan_fejet_nem_tartja": "tónustalan, fejét nem tartja"},
+    jarasZavar: {"nincs": "járászavar nincs", "laz_nelkul": "járászavar láz nélkül", "lazzal": "járás- vagy testtartási zavar lázzal"},
+    veleszuletettBetegseg: {"nincs": null, "stabil_potencialis": "veleszületett betegsége stabil", "gondozo_szerint_ellatas": "veleszületett betegsége miatt a gondozó szerint ellátásra szorul", "allapotromlas_azonnali": "veleszületett betegség, állapotromlás"},
+    vercukorTunet: {"van": "vércukoreltéréssel összefüggő tünete van", "nincs": "vércukoreltéréssel összefüggő tünete nincs"},
+    dehidraciofok: {"sulyos": "súlyos kiszáradás", "kozepes": "közepes kiszáradás", "enyhe": "enyhe kiszáradás", "lehetseges": "kiszáradás lehetséges, tünete nincs"},
+    hipertoniaTunet: {"van": "magas vérnyomással összefüggő tünete van", "nincs": "magas vérnyomással összefüggő tünete nincs"},
+    terhessegModosito: {"koldokzsinor_elolesese": "magzati testrész vagy köldökzsinór előesése", "huvelyi_verzes_3trimeszter": "hüvelyi vérzés a 3. trimeszterben", "vajudas_2perc_alatt": "vajúdik, legfeljebb 2 perces fájások", "magzat_mozgas_szivveres_hiany": "magzatmozgás vagy magzati szívverés nem észlelhető", "fejfajas_odema_hasi_hipertenzio": "fejfájás, ödéma, hasi fájdalom vagy magas vérnyomás a terhesség alatt", "lezajlott_szules": "lezajlott szülés", "vajudas_2perc_felett": "vajúdik, a fájások között több mint 2 perc telik el", "magzatviz_szivargas": "magzatvízszivárgás lehetséges"},
+    mentalisDepresszioOngyilkossag: {"egyertelmuen_veszelyezteto": "önmagára és környezetére egyértelműen veszélyes", "ongyilkossagi_kiserlet_vagy_pontos_terv": "öngyilkossági kísérlet vagy pontos terv", "aktiv_ongyilkossagi_szandek": "aktív öngyilkossági szándék", "szokesveszely": "szökésveszély", "biztonsagi_kockazat": "biztonsági kockázat", "ongyilkossagi_gondolat_terv_nelkul": "öngyilkossági gondolatok, terv nélkül", "depresszio_gondolat_nelkul": "depresszió, öngyilkossági gondolat nélkül"},
+    biztonsagosMegfigyeles: {"megoldhato": "biztonságos megfigyelése megoldható", "nem_megoldhato": "biztonságos megfigyelése nem megoldható"},
+    mentalisSzorongasHallucinacio: {"akut_pszichozis": "akut pszichózis", "sulyos_szorongas_agitacio": "súlyos szorongás vagy agitáció", "biztonsagi_kockazat": "biztonsági kockázat", "kozepes_szorongas_agitacio_vagy_paranoia": "közepes szorongás, agitáció vagy paranoia", "enyhe_szorongas_stabil": "enyhe szorongás, stabil", "enyhe_szorongas_kronikus_hallucinacio": "enyhe szorongás vagy agitáció, krónikus hallucináció"},
+    mentalisAlmatlansag: {"akut": "akut álmatlanság", "kronikus": "krónikus álmatlanság"},
+    mentalisEroszakos: {"on_es_kozveszelyes": "ön- és közveszélyes", "biztonsagi_kockazat": "biztonsági kockázat", "terv_nelkul": "erőszakos vagy közveszélyes, pontos terv nélkül"},
+    mentalisSzocialis: {"eroszak_stressz": "fizikai vagy lelki erőszak, nagyfokú érzelmi stressz", "egyuttmukodesre_keptelen": "együttműködésre képtelen", "kronikus_nem_surgos": "krónikus, nem sürgős szociális helyzet"},
+    mentalisFurcsaViselkedes: {"nem_kontrollalt": "viselkedése nem kontrollált", "biztonsagi_kockazat": "biztonsági kockázat", "kontrollalt": "viselkedése kontrollált", "artalmatlan": "viselkedése ártalmatlan", "kronikus_nem_surgos": "krónikus, nem sürgős viselkedési állapot"},
+    betegjoletiSzempontok: {"konfliktus_instabil": "konfliktus vagy instabil helyzet", "biztonsagi_kockazat_folyamatos_visszaeles": "biztonsági kockázat vagy folyamatban lévő visszaélés", "valoszinu_testi_nemi_eroszak": "valószínűsíthető testi vagy nemi erőszak", "bantalmazas_jelei_tortenete": "bántalmazás jelei vagy előzménye"},
+    gyermekViselkedeszavar: {"biztonsagi_kockazat_csaladi": "valószínű biztonsági kockázat vagy családi nehézség", "akut_kornyezeti": "akut viselkedészavar vagy környezeti zavar", "tartos_problematikus": "tartósan problémás viselkedés", "kronikus_valtozatlan": "viselkedése a megszokotthoz képest változatlan"},
+    nemiEroszakIdo: {"max_2ora": "legfeljebb 2 órája történt", "ket_tizenketto_ora": "2-12 órája történt", "tizenketto_ora_felett": "legalább 12 órája történt, sérülés nincs"},
+    palpitacioModosito: {"korabbi_cpr_ritmuszavar": "korábban újraélesztést igénylő ritmuszavara volt", "akut_friss_folyamatban": "friss, most is tartó panasz"},
+    mellkasiNemSzivJelleg: {"tepo_szaggato": "tépő, szaggató mellkasi fájdalom", "egyeb": "nem tépő, szaggató jellegű mellkasi fájdalom"},
+    lelegeztetest_igenyel: {"true": "intubált vagy lélegeztetést igényel", "false": "lélegeztetést nem igényel"},
+    legutvedelem_keptelen: {"true": "légútját nem védi", "false": "légútját védi"},
+    nem_szuloszobai_ujszulott: {"true": "nem szülőszobán született újszülött", "false": null},
+    borelfeketedes: {"igen": "bőrelfeketedés a panaszos területen", "nem": "bőrelfeketedés nem ismert"},
+    prehospitalisAjulas: {"igen": "a helyszínen eszméletvesztés volt, most éber", "nem": "eszméletvesztés nem volt"},
+    furcsaViselkedesUjKeletu: {"uj_keletu_akut": "újkeletű viselkedésváltozás", "kronikus_valtozatlan": "viselkedése a megszokotthoz képest változatlan"},
+    kohogesJelleg: {"erosodo_kohoges_csecsemonel_elsapadassal": "kb. 1 hete erősödő köhögés, közben elsápad, szamárköhögés gyanúja", "elsapadas_keringesi_instabilitaskent": "köhögéskor elsápad, keringési instabilitás jele", "cyanotikus_kohoges_alatt": "köhögés közben cianotikus"},
+    apnoeStatus: {"zajlo": "zajló apnoe", "kozelmultbeli": "nemrég apnoéra utaló epizód", "anamnesztikus": "a kórelőzményben apnoéra utaló epizód"},
+    kiutesJelleg: {"purpura_petechia_beteg": "purpura vagy petechia, beteg benyomást kelt", "arc_periorbitalis_cellulitis": "cellulitis az arcon", "lokalizalt_cellulitis": "lokalizált cellulitis", "lokalizalt_kiutes": "lokalizált, nem gyulladt kiütés"},
+    szemkornyekiDuzzanatJelleg: {"gyulladt_cellulitis_gyanus": "gyulladt szemkörnyéki duzzanat, cellulitis gyanúja", "nem_gyulladt": "nem gyulladt szemkörnyéki duzzanat"},
+    nyelesiNehezitettsegJelleg: {"nyaladzas_stridor": "nyáladzás és stridor", "lehetseges_idegen_test": "idegen test lehetséges", "nincs": "nyáladzás, stridor, idegen testre utaló jel nincs"},
+    allergiaReakcio: {"aktiv_anafilaxia": "zajló anafilaxia gyanúja", "korabbi_sulyos_reakcio": "korábban súlyos allergiás reakciója volt", "nincs": "enyhe allergiás reakció, kiemelt kockázat nélkül"},
+    megvonasSulyossag: {"zajlo_gorcs_dt": "megvonás, zajló görcs", "delirium_tremens": "delirium tremens, zajló görcs nélkül", "kozelmultbeli_gorcs_agitalt": "megvonás, nemrég zajlott görcs vagy agitált állapot", "nincs": "megvonás, görcs nélkül, enyhe tünetekkel"},
+    gerincNeuroDeficit: {"neuro_deficit": "neurológiai kiesés", "nincs": "neurológiai kiesés nincs"},
+    fejserulesNeuro: {"uj_fokalis": "új fokális neurológiai tünet", "nincs": "új fokális neurológiai tünet nincs"},
+    latasValtozas: {"akut_hirtelen": "hirtelen látásváltozás", "kronikus_fokozatos": "krónikus vagy fokozatos látásváltozás"},
+    szedulesTipus: {"nem_pozicionalis": "nem helyzetfüggő szédülés", "pozicionalis": "helyzetfüggő szédülés, más neurológiai tünet nélkül", "kronikus": "krónikus vagy visszatérő szédülés"},
+    fejfajasJelleg: {"hirtelen_legrosszabb": "hirtelen kezdődött, élete legrosszabb fejfájása", "latasi_zavar_szemfajdalom": "fejfájás látászavarral vagy szemfájdalommal", "kronikus_visszaterodo": "krónikus vagy visszatérő fejfájás"},
+    gorcsAllapot: {"aktiv": "zajló görcsroham", "posztiktalis_modosult": "görcsroham után, tudata még nem tiszta", "kitisztult": "görcsroham után, tudata kitisztult, stabil", "nem_volt": "görcsroham nem volt"},
+    strokeTunetKezdet: {"negy_es_fel_oran_belul": "a tünetek 4,5 órán belül kezdődtek", "tul_negy_es_fel_oran_vagy_megszunt": "a tünetek több mint 4,5 órája kezdődtek vagy megszűntek"},
+    syncopeModosito: {"prodromalis_tunetek_nelkul": "ájulás előjelek nélkül", "uj_ritmuszavar_pulzusvaltozas": "ájulás, új keletű ritmuszavar vagy pulzusváltozás", "terhelesre_fellepo": "terhelésre jelentkező ájulás", "egyik_sem": "ájulás terhelés és új ritmuszavar nélkül, voltak előjelek"},
+    toxAnyagKockazat: {"ismeretlen_vagy_magas_kockazatu": "ismeretlen vagy magas kockázatú anyag", "ismert_alacsony_kockazatu": "ismert, alacsony kockázatú anyag"},
+    borElvaltozasJelleg: {"kronikus_nem_fertozott": "krónikus, nem fertőzött bőrelváltozás", "akut_gyulladt": "heveny, gyulladt vagy fertőzésre gyanús bőrelváltozás"},
+    sebJelleg: {"komplex_neurovaszkularis": "összetett seb, ér- vagy idegsérülés jeleivel", "aktiv_verzes_nyomast_igenyel": "aktívan vérző, nyomást igénylő seb", "sebvarrast_igenyel_tamponalt": "tamponált vagy varratot igénylő seb", "sebvarrast_nem_igenyel": "varratot nem igénylő seb"},
+    verhanyasJelleg: {"friss_piros": "friss, piros vért hány", "kavealjszeru": "kávéaljszerű hányadék", "nincs": "a hányadék nem véres"},
+    rektalisVerzesMennyiseg: {"nagy": "nagy mennyiségű végbélvérzés", "kozepes": "közepes mennyiségű végbélvérzés", "kis": "kis mennyiségű végbélvérzés"},
+    huvelyiVerzesMennyiseg: {"nagy_massziv": "nagy mennyiségű hüvelyi vérzés", "mersekelt": "mérsékelt hüvelyi vérzés", "kis": "kis mennyiségű hüvelyi vérzés"},
+    hasmenesJelleg: {"nagy_veres": "nagy mennyiségű vagy véres hasmenés", "enyhe": "enyhe hasmenés, jelentős folyadékvesztés nélkül"},
+    szemSerulesModosito: {"athatolo_kemiai_eges_nem_megtekintheto": "áthatoló vagy égési szemsérülés, vagy a szem nem megtekinthető", "enyhe_latas_ep": "enyhe szemfájdalom, látása ép", "nincs": null},
+    fogElvesztes: {"fog_kieses_fogvesztes": "fogvesztés", "nincs": "fogvesztés nincs"},
+    parafimozisGyanu: {"igen": "paraphimosis gyanúja", "nem": "paraphimosis gyanúja nincs"},
+    vegtagSerulesModosito: {"neurovaszkularis_tunetek": "végtagsérülés ér- vagy idegsérülés jeleivel", "nyilt_tores": "nyílt törés", "lathato_deformitas": "látható deformitás", "szoros_gipsz_nv_tunetekkel": "szoros gipsz, ér- vagy idegtünettel", "szoros_gipsz_nv_nelkul": "szoros gipsz, ér- vagy idegtünet nélkül", "nincs": null},
+    sebModosito: {"komplex_nv": "összetett seb, ér- vagy idegsérülés jeleivel", "aktiv_verzes": "aktívan vérző, nyomást igénylő seb", "tamponalt_vagy_varratot_igenyel": "tamponált vagy varratot igénylő seb", "varratot_nem_igenyel": "varratot nem igénylő seb", "nincs": null},
+    amputacioTipus: {"vegtag": "traumás végtag-amputáció", "ujj": "traumás ujj- vagy ujjperc-amputáció"},
+    egesKiterjedes: {"tobb_mint_25": "az égés a testfelület több mint 25%-a", "szazalek_5_25": "az égés a testfelület 5-25%-a", "kevesebb_mint_5": "az égés a testfelület kevesebb mint 5%-a"},
+    fagyasModosito: {"hideg_pulzus_nelkuli_vegtag": "hideg, pulzus nélküli végtag", "boron_jelentkezo_hidegartalom": "hidegártalom a bőrön", "nincs": null},
+    borpirModosito: {"lokalizalt_cellulitis": "lokalizált cellulitis", "lokalizalt_borpir": "lokalizált bőrpír"},
+    borgyulladasKiterjedes: {"kiterjedt": "kiterjedt bőrgyulladás a végtagon", "lokalizalt": "lokalizált bőrgyulladás a végtagon"},
+    verExpozicioKockazat: {"magas": "magas kockázatú vér- vagy váladékexpozíció", "alacsony": "alacsony kockázatú vér- vagy váladékexpozíció"},
+    gerincRogzitesHosszu: {"igen": "hosszabb ideje gerincrögzítésben", "nem": "nincs hosszabb ideje gerincrögzítésben"}
+  };
+  var MEDSOL_SZINT = { 1: 'azonnali', 2: 'kritikus', 3: 'sürgős', 4: 'kevésbé sürgős', 5: 'halasztható' };
+  function hu(n) { return String(n).replace('.', ','); }
+  function nagyKezdo(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  // Mért értékek mezőnként, folyó szöveghez.
+  function mertSzoveg(k) {
+    var b = S.beteg;
+    if (k === 'gcs') { var g = TriazsMotor.gcsOsszeg(b); return g != null ? 'GCS ' + g : null; }
+    if (k === 'sys' || k === 'dia') {
+      if (b.sys != null && b.dia != null) return 'vérnyomás ' + b.sys + '/' + b.dia + ' Hgmm';
+      return b.sys != null ? 'szisztolés vérnyomás ' + b.sys + ' Hgmm' : b.dia != null ? 'diasztolés vérnyomás ' + b.dia + ' Hgmm' : null;
     }
-    if (S.beteg.temp != null) vit.push('T ' + S.beteg.temp + '°C');
-    var gcs = TriazsMotor.gcsOsszeg(S.beteg); if (gcs != null) vit.push('GCS ' + gcs);
-    if (S.beteg.fajdalomPont != null) vit.push('VAS ' + S.beteg.fajdalomPont + '/10');
-    if (vit.length) so.push('Vitálisok: ' + vit.join(' · '));
-    if (S.eset.sorszam) so.push('Eset sorszáma: ' + S.eset.sorszam);
-    var nm = nemMertek(); if (nm.length) so.push('Nem mért: ' + nm.join(', '));
-    (S.pathLog || []).forEach(function (r) { so.push('- ' + r.lepes + ': ' + r.valasztas); });
-    if (er.szint != null) {
-      var lvDef = (KB.levels || []).filter(function (l) { return l.level === er.szint; })[0] || {};
-      so.push('BESOROLÁS: MSTR ' + er.szint + ' — ' + (lvDef.name || '') + ' (' + (lvDef.targetTime || '') + '; újraértékelés: ' + (lvDef.reassess || '') + ')');
-      (er.dontoSzabalyok || []).forEach(function (dsz) {
-        so.push('Döntő szabály: ' + dsz.nev + ' [' + Folyamatabra.forrasSzoveg(dsz.forras) + ']');
+    if (b[k] == null) return null;
+    return { hr: 'pulzus ' + b.hr + '/min', rr: 'légzésszám ' + b.rr + '/min', spo2: 'SpO₂ ' + b.spo2 + '%', temp: 'testhő ' + hu(b.temp) + ' °C',
+      vercukor: 'vércukor ' + hu(b.vercukor) + ' mmol/l', pefrSzazalek: 'PEFR ' + b.pefrSzazalek + '%', maghomerseklet: 'maghő ' + hu(b.maghomerseklet) + ' °C', fajdalomPont: 'fájdalom ' + b.fajdalomPont + '/10' }[k] || null;
+  }
+  // Csak amit az ápoló maga választott ki. Az app által előre kitöltött, meg nem erősített válasz nem kerül be.
+  function valaszSzoveg(k) {
+    if (!S.keziMezo[k] || S.beteg[k] == null) return null;
+    return (MEDSOL_SZOVEG[k] || {})[String(S.beteg[k])] || null;
+  }
+  // Mi alapján született a szint: a döntő szabályok feltételeiben szereplő, beírt adatok.
+  function indokSzoveg(er) {
+    var ki = [], osszetett = ['hr', 'rr', 'sys', 'temp', 'gcs'];
+    // Az összesített pontszámnál csak a normál sávon (tankönyv 86. o.) kívüli értéket soroljuk fel.
+    var NORMAL = { hr: [51, 100], rr: [9, 14], sys: [101, 199], temp: [36.1, 38], gcs: [15, 15] };
+    function koros(k) { var v = k === 'gcs' ? TriazsMotor.gcsOsszeg(S.beteg) : S.beteg[k]; return v != null && (v < NORMAL[k][0] || v > NORMAL[k][1]); }
+    (er.dontoSzabalyok || []).forEach(function (d) {
+      var id = d.szabalyId || d.id, r = (KB.rules || []).filter(function (x) { return x.id === id; })[0];
+      var mezok = r ? (r.condition || []).map(function (c) { return c.mezo; }) : /^band_/.test(id) ? [id.slice(5)] : [];
+      if (mezok.indexOf('objektivVitalPontszam') >= 0) mezok = osszetett.filter(koros);
+      mezok.forEach(function (m) {
+        var sz = mertSzoveg(m) || valaszSzoveg(m === 'nehezlegzesFok' ? 'legzesiJelek' : m);
+        if (m === 'fajdalomLokalizacio' || m === 'fajdalomJelleg') sz = null;
+        if (sz && ki.indexOf(sz) < 0) ki.push(sz);
       });
-      if (csakSajatDontott(er)) so.push('Megjegyzés: ' + SAJAT_MEGJEGYZES);
-      var vn = valaszNelkuliek(); if (vn.length) so.push('Válasz nélkül maradt (súlyosabb szintet adhatna): ' + vn.join(' · '));
-    } else {
-      so.push('BESOROLÁS: nincs automatikus javaslat — kézi döntés szükséges.');
-    }
+    });
+    return ki.length ? ki.join(', ') : 'a vezető panasz';
+  }
+  // A MedSolba másolt szöveg: csak a beírt és kiválasztott adatok, folyó szövegben.
+  function osszegzoSzoveg(er) {
+    var so = [], d = new Date(), b = S.beteg;
+    function p2(n) { return ('0' + n).slice(-2); }
+    function van(x) { return x != null && x !== ''; }
+    so.push('Triázs, ' + d.getFullYear() + '.' + p2(d.getMonth() + 1) + '.' + p2(d.getDate()) + '. ' + p2(d.getHours()) + ':' + p2(d.getMinutes()));
+    if (S.eset.sorszam) so.push('Eset sorszáma: ' + S.eset.sorszam);
+    if (S.azon.nev || S.azon.id) so.push([S.azon.nev, S.azon.id].filter(van).join(', '));
+    if (S.azon.staff) so.push('Triázsolta: ' + S.azon.staff);
+    var kor = b.korKat ? { 'Felnőtt': '18-75 éves', 'Idős75': '75 év feletti' }[b.korKat] : b.eletkorEv != null ? b.eletkorEv + ' éves' : b.eletkorHonap != null ? b.eletkorHonap + ' hónapos' : '';
+    var pn = panaszNeve(); if (/^.[a-záéíóöőúüű]/.test(pn)) pn = pn.charAt(0).toLowerCase() + pn.slice(1);
+    var elso = [kor ? kor + ' beteg' : '', pn ? 'vezető panasz: ' + pn : ''].filter(van).join(', ');
+    if (elso) so.push(nagyKezdo(elso) + '.');
+    var mert = ['hr', 'rr', 'spo2', b.sys != null ? 'sys' : 'dia', 'temp', 'gcs', 'vercukor', 'pefrSzazalek', 'maghomerseklet'].map(mertSzoveg).filter(van);
+    if (mert.length) so.push(nagyKezdo(mert.join(', ')) + '.');
+    if (b.fajdalomPont != null) so.push(b.fajdalomPont === 0 ? 'Fájdalma nincs.' :
+      'Fájdalom ' + [b.fajdalomPont + '/10', valaszSzoveg('fajdalomLokalizacio'), valaszSzoveg('fajdalomJelleg')].filter(van).join(', ') + (b.fajdalomSzoveg ? ' (' + b.fajdalomSzoveg + ')' : '') + '.');
+    var megf = (KB.inputFields || []).filter(function (f) { return !/^fajdalom/.test(f.id); }).map(function (f) { return valaszSzoveg(f.id); }).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+    if (megf.length) so.push(megf.map(nagyKezdo).join('. ') + '.');
+    if (er.szint != null) so.push('MSTR ' + er.szint + ' (' + MEDSOL_SZINT[er.szint] + '), indok: ' + indokSzoveg(er) + '.');
     var inf = MODUL.infekcio ? infekcioOsszegzes() : null;
-    if (inf) so.push('IZOLÁCIÓS IGÉNY: ' + inf.tipus.join(' + ') + ' — PPE/elhelyezés: ' + inf.ppe.join(' · '));
-    if (MODUL.ertekleltar && zavartTudatE()) so.push('ÉRTÉKLELTÁR SZÜKSÉGES: zavart tudatállapot / GCS < 14 — a beteg vagyontárgyainak listázása.');
-    so.push('App: v' + APP_VERZIO);
+    if (inf) so.push('Izoláció: ' + inf.tipus.join(', ') + '. Védőeszköz, elhelyezés: ' + inf.ppe.join(', ') + '.');
+    if (MODUL.ertekleltar && zavartTudatE()) so.push('Értékleltár szükséges.');
     return so.join('\n');
   }
   function vagolapra(szoveg, gomb) {
@@ -2365,10 +2459,9 @@
     var hianyzik = alap.filter(function (x) { return nm.indexOf(x) >= 0; });
     var eros = er.szint >= 4 && hianyzik.length > 0;
     var d = el('div', 'warn' + (eros ? ' warn-danger' : '')); d.id = 'hianyzo-adat';
-    if (eros) d.appendChild(el('div', null, 'A besorolás még nem végleges: ' + hianyzik.join(' és ') + ' nélkül az MSTR ' + er.szint + ' nem igazolható.' +
-      (gy ? '' : ' A tankönyv szerint a 4-es és 5-ös szinthez normál pulzus és vérnyomás tartozik (33. o.).')));
+    if (eros) d.appendChild(el('div', null, nagyKezdo(hianyzik.join(' és ')) + ' nélkül az MSTR ' + er.szint + ' nem végleges.'));
     if (nm.length) d.appendChild(el('div', null, 'Nem mért: ' + nm.join(', ')));
-    if (vn.length) d.appendChild(el('div', null, 'Válasz nélkül maradt, súlyosabb szintet adhatna: ' + vn.join(' · ')));
+    if (vn.length) d.appendChild(el('div', null, 'Nincs megválaszolva: ' + vn.join(' · ')));
     return d;
   }
 
@@ -2438,7 +2531,7 @@
   function valEsetekMutat() {
     overlayMutat('Validálási esetek', function (panel, bezar) {
       var a = valEsetek();
-      panel.appendChild(el('div', 'skip-hint', a.length ? a.length + ' eset ezen a készüléken. Az export minden esetet tartalmaz, Excelben megnyitható.' : 'Még nincs mentett eset. Az eset az eredmény megjelenésekor magától mentődik.'));
+      panel.appendChild(el('div', 'skip-hint', a.length ? a.length + ' eset ezen a készüléken. Az export minden esetet tartalmaz, Excelben megnyitható.' : 'Még nincs eset. Az eredmény megjelenésekor kerül ide.'));
       if (a.length) {
         var g = el('div', 'nav-row');
         var ex = el('button', 'btn', 'Export (CSV)'); ex.type = 'button'; ex.id = 'val-export'; ex.onclick = valExport; g.appendChild(ex);
@@ -2465,9 +2558,9 @@
     overlayMutat('Validálási mód', function (panel) {
       ['Arra való, hogy az app besorolását össze lehessen vetni a triázst végzők vagy egy szakértő besorolásával.',
         '1. Minden esetnél írja be a kutatási sorszámot. Nevet, TAJ-számot ne.',
-        '2. Töltse ki az appot a szokott módon. Az eset az eredmény megjelenésekor magától mentődik.',
-        '3. A nap végén nyissa meg a mentett eseteket, és nyomja meg az Export gombot. A fájl Excelben megnyitható.',
-        'Az esetek csak ezen a készüléken, ebben a böngészőben vannak meg, szerverre semmi nem megy. Ezért érdemes naponta exportálni.',
+        '2. Töltse ki az appot a szokott módon. Az eset az eredmény megjelenésekor kerül a listára.',
+        '3. Minden nap végén nyomja meg az Export gombot, és mentse el a fájlt. Excelben megnyitható.',
+        'Fontos: az esetek csak ezen a gépen, ebben a böngészőben vannak meg, máshová nem kerülnek. Ha a böngésző adatait törlik, vagy másik gépen nyitják meg az appot, ott nem lesznek meg. Csak az exportált fájl számít biztos mentésnek.',
         'A besorolást a mód nem változtatja meg. Kikapcsoláskor a mentett esetek megmaradnak.'].forEach(function (x) { panel.appendChild(el('p', 'val-magyarazat', x)); });
     });
   }
@@ -2479,7 +2572,7 @@
     if (!valBe()) {
       var sz = el('div', 'val-szoveg');
       sz.appendChild(el('b', null, 'Validálási mód'));
-      sz.appendChild(el('div', null, 'Az app kipróbálásához: minden esetet sorszámmal elment, a végén Excelbe exportálható. Napi triázshoz nem kell.'));
+      sz.appendChild(el('div', null, 'Az app kipróbálásához. Az esetek csak ebben a böngészőben maradnak meg, ezért minden nap végén exportálni kell őket. Napi triázshoz nem kell.'));
       d.appendChild(sz);
       d.appendChild(gomb('val-be', 'Bekapcsolás', function () { valKapcsol(true); render(); var i = $('val-sorszam'); if (i) i.focus(); }, 'btn'));
       d.appendChild(gomb('val-mi', 'Mi ez?', valMagyarazat));
@@ -2496,17 +2589,18 @@
       if (taj === true) m = 'Ez TAJ-számnak látszik, ezért nem mentettem. Kutatási sorszámot adjon meg.';
       else if (S.eset.hiba) m = 'NEM SIKERÜLT MENTENI, betelt a tárhely. Exportálja és törölje az eddigi eseteket.';
       else if (sz && valEsetek().some(function (x) { return x.sorszam === sz && x.id !== S.eset.id; })) m = 'Ezzel a sorszámmal már van mentett eset.';
-      else if (!sz && S.step === 'eredmeny') m = 'Az eset mentve, de nincs sorszáma. Írja be, különben nem lehet párosítani.';
+      else if (!sz && S.step === 'eredmeny') m = 'Az esetnek nincs sorszáma. Írja be, különben nem lehet párosítani.';
+      else if (valAllapot().ujabb && valEsetek().some(function (x) { return new Date(x.ts).toDateString() !== new Date().toDateString(); })) m = 'Korábbi napról maradt nem exportált eset. Exportálja most.';
       msg.textContent = m; msg.hidden = !m;
     }
-    d.appendChild(el('div', 'val-cim', 'Validálási mód bekapcsolva. Írja be az eset sorszámát, a többi mentődik magától.'));
+    d.appendChild(el('div', 'val-cim', 'Validálási mód. Az esetek csak ebben a böngészőben vannak meg, a nap végén exportálja őket.'));
     mezo('val-sorszam', 'Eset sorszáma', S.eset.sorszam, 30, function (v) {
       var taj = tajSzeru(v); S.eset.sorszam = taj ? '' : v;
       if (S.eset.id) { var a = valEsetek(); a.forEach(function (x) { if (x.id === S.eset.id) x.sorszam = S.eset.sorszam; }); valEsetekMent(a); }
       perzisztal(); return taj;
     });
     mezo('val-kitolto', 'Kitöltő jele', valAllapot().kitolto, 10, function (v) { var o = valAllapot(); o.kitolto = v; valAllapotMent(o); });
-    var g = el('button', 'btn btn-ghost', valEsetek().length + ' mentett eset, export'); g.type = 'button'; g.id = 'val-esetek'; g.onclick = valEsetekMutat; d.appendChild(g);
+    var g = el('button', 'btn btn-ghost', 'Export (' + valEsetek().length + ' eset)'); g.type = 'button'; g.id = 'val-esetek'; g.onclick = valEsetekMutat; d.appendChild(g);
     d.appendChild(gomb('val-mi', 'Mi ez?', valMagyarazat));
     d.appendChild(gomb('val-ki', 'Kikapcsolás', function () { valKapcsol(false); render(); }));
     d.appendChild(msg); uzenet();
