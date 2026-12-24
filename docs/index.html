@@ -27816,6 +27816,8 @@ details.detour-wrap[open]>summary::before{content:'▾ '}
   function gcsFelig() { var n = ['gcsE', 'gcsV', 'gcsM'].filter(function (k) { return S.beteg[k] != null; }).length; return n > 0 && n < 3; }
   // Keringés- vagy légzésleállásnál (már MSTR 1) a lapon 0 is állhat. Más betegnél a 0 elgépelés, és tévesen enyhe szintet adna.
   function nullaJo(k) { return ['rr', 'hr', 'spo2', 'sys', 'dia'].indexOf(k) >= 0 && S.beteg[k] === 0 && padloMezoNelkul(k) === 1; }
+  // Lehetetlen mért érték nem kerül a mért adatok közé. A 0-ról a többi adat dönt (nullaJo).
+  function lehetetlen(k, v) { var h = VITAL_HATAR[k]; return !!h && v != null && (v !== 0 || k === 'temp') && (v < h[0] || v > h[1] || k !== 'temp' && v % 1 !== 0); }
   function vernyomasFordult() { var b = S.beteg; return b.sys != null && b.dia != null && b.dia >= b.sys && !(b.sys === 0 && b.dia === 0); }
   var vitalJelolok = {};
   // A számmezők szövegmezők, saját olvasóval, mert a type="number" böngészőnként mást csinál: a Safari magyar beállítással
@@ -29010,9 +29012,9 @@ details.detour-wrap[open]>summary::before{content:'▾ '}
     var nev = MEZO_NEV;
     // Új lelet: az előző leletből átvett, kézzel nem módosított értékek ne maradjanak benne keverve.
     var elozo = S.leletErtekek || {};
-    Object.keys(elozo).forEach(function (k) { if (S.beteg[k] === elozo[k]) S.beteg[k] = null; });
+    Object.keys(elozo).forEach(function (k) { if (S.beteg[k] === elozo[k] || hibasSzam(k) === hu(elozo[k])) szamBeir(k, null); });
     S.leletErtekek = {};
-    Object.keys(e.parameterek).forEach(function (k) { if (k !== 'map') { S.beteg[k] = e.parameterek[k]; S.leletErtekek[k] = e.parameterek[k]; } });
+    Object.keys(e.parameterek).forEach(function (k) { var v = e.parameterek[k]; if (k !== 'map') { szamBeir(k, v, lehetetlen(k, v) ? hu(v) : null); S.leletErtekek[k] = v; } });
     // a leletben talált pontos kor felülírja a gyors kor-kategóriát (és annak helyettesítő értékét)
     if (e.azonositok.eletkorEv != null) { szamBeir('eletkorEv', e.azonositok.eletkorEv); szamBeir('eletkorHonap', null); S.beteg.korKat = null; }
     if (e.azonositok.eletkorHonap != null) { szamBeir('eletkorHonap', e.azonositok.eletkorHonap); szamBeir('eletkorEv', null); S.beteg.korKat = null; }

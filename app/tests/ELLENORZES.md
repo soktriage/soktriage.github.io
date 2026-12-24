@@ -10,7 +10,7 @@ Az ellenőrzést Claude (AI) végezte, több, egymás eredményét nem ismerő A
 
 | Fájl | SHA-256 |
 |---|---|
-| docs/index.html (az élő oldal) | `157d8e010a218e6fa5ddad549eb7f2c8149e2b91a6d3162fc967ca798719e8c0` |
+| docs/index.html (az élő oldal) | `fd26b8dd44727cd7606df5544535cfd32f5db1710aa56d04d13077e2e3b32e89` |
 | app/js/engine.js (döntési motor) | `dd4b995133c0b03e6bc8f9201802e55aeb46bd432ca4d15705031f60a3aeb49d` |
 | app/js/kb.js (szabálykönyv, 488 szabály) | `51ffb694930d93f41e90456aa1e3aba5416c6f21826d0e2ee4cac439b9ced34e` |
 
@@ -113,7 +113,7 @@ Tizenhárom szabálynál a szintet az app határozza meg, mert a forrás nem ad 
 6. Életkor: a korcsoport választása törli a hibás hónapot, a pontos kor beírása a korcsoport kijelölését. A 0 érték pirosra vált, ha a többi adat miatt már nem fogadható el.
 7. Ha csak a diasztolés vérnyomás ismert, az eredménylap és az export a szisztolés vérnyomást jelzi hiányzónak.
 
-Napi módban MSTR 1-nél az eredmény egy másik lapon hibásan hagyott vércukor, életkor vagy az első megtekintésnél választott életveszélyes jel esetén hibás mért érték mellett is megnyílik, mert a szintet nem változtatja, és az ellátás nem várhat. A hibás érték ilyenkor kimarad.
+Napi módban MSTR 1-nél az eredmény egy másik lapon hibásan hagyott vércukor, életkor vagy az első megtekintésnél választott életveszélyes jel esetén hibás mért érték mellett is megnyílik, mert a szintet nem változtatja, és az ellátás nem várhat. A hibás érték ilyenkor kimarad, a felcserélt vérnyomás és a 0 viszont úgy szerepel a másolt szövegben, ahogy beírták.
 
 A döntési motor és a szabálykönyv fájlja azonos a v151-ével.
 
