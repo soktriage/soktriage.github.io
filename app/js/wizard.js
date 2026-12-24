@@ -1788,9 +1788,18 @@
   function nullaJo(k) { return ['rr', 'hr', 'spo2', 'sys', 'dia'].indexOf(k) >= 0 && S.beteg[k] === 0 && padloMezoNelkul(k) === 1; }
   function vernyomasFordult() { var b = S.beteg; return b.sys != null && b.dia != null && b.dia >= b.sys && !(b.sys === 0 && b.dia === 0); }
   var vitalJelolok = {};
+  // Amit a böngésző nem tud számként olvasni (Firefoxban például „98%” vagy „120/80”, Chrome-ban és Firefoxban is
+  // „88-90”), azt üres mezőnek jelenti, miközben a szöveg ott látszik. Az ilyen mező hibás. Újrarajzoláskor (GCS választása) is megmarad, hogy a beírt szöveg javítható legyen.
+  var szamMezok = { S: null };
+  function nemSzam(inp) { return !!(inp && inp.validity && inp.validity.badInput); }
+  function szamMezo(id, ures) {
+    if (szamMezok.S !== S) szamMezok = { S: S };   // más beteg
+    if (!(ures && nemSzam(szamMezok[id]))) { szamMezok[id] = el('input'); szamMezok[id].type = 'number'; szamMezok[id].id = id; }
+    return szamMezok[id];
+  }
   function hibasVitalok() {
     var b = S.beteg, h = Object.keys(VITAL_HATAR).filter(function (k) {
-      return !(b[k] == null || nullaJo(k) || (b[k] >= VITAL_HATAR[k][0] && b[k] <= VITAL_HATAR[k][1] && (k === 'temp' || b[k] % 1 === 0)));
+      return (szamMezok.S === S && nemSzam(szamMezok['p-' + k])) || !(b[k] == null || nullaJo(k) || (b[k] >= VITAL_HATAR[k][0] && b[k] <= VITAL_HATAR[k][1] && (k === 'temp' || b[k] % 1 === 0)));
     });
     return vernyomasFordult() ? h.concat(['sys', 'dia']) : h;
   }
@@ -1798,12 +1807,12 @@
   function paramMezo(kulcs, cimke, egyseg, min, max, step) {
     var w = el('div', 'pfield');
     var lab = el('label', null, cimke); lab.htmlFor = 'p-' + kulcs; w.appendChild(lab);
-    var inp = el('input'); inp.type = 'number'; inp.id = 'p-' + kulcs; inp.min = min; inp.max = max; inp.step = step;
+    var inp = szamMezo('p-' + kulcs, S.beteg[kulcs] == null); inp.min = min; inp.max = max; inp.step = step;
     inp.setAttribute('inputmode', 'decimal');   // mobil/tablet: numerikus billentyűzet
     // gyors kor-kategóriánál az eletkorEv csak helyettesítő érték — nem írjuk be pontos korként
     if (S.beteg[kulcs] != null && !((kulcs === 'eletkorEv' || kulcs === 'eletkorHonap') && S.beteg.korKat)) inp.value = S.beteg[kulcs];
     function plauzibilisJelzes() {
-      var v = inp.value, ki = v !== '' && !nullaJo(kulcs) && ((min != null && +v < min) || (max != null && +v > max) || (step === 1 && +v % 1 !== 0));
+      var v = inp.value, ki = nemSzam(inp) || v !== '' && !nullaJo(kulcs) && ((min != null && +v < min) || (max != null && +v > max) || (step === 1 && +v % 1 !== 0));
       if ((kulcs === 'sys' || kulcs === 'dia') && vernyomasFordult()) ki = true;
       inp.style.borderColor = ki ? 'var(--l1)' : ''; inp.style.background = ki ? 'var(--l1b)' : '';
     }
@@ -1831,15 +1840,15 @@
   function paramMezoAlt(kulcs, cimke, help, min, max, step, utanCb) {
     var w = el('div', 'pfield');
     var lab = el('label', null, cimke); lab.htmlFor = 'din-' + kulcs; w.appendChild(lab);
-    var inp = el('input'); inp.type = 'number'; inp.id = 'din-' + kulcs;
+    var inp = szamMezo('din-' + kulcs, S.beteg[kulcs] == null);
     if (min != null) inp.min = min; if (max != null) inp.max = max; if (step != null) inp.step = step;
     // Határon kívüli (elgépelt) értéknél a beírt szám a mezőben marad, és a Tovább nem enged, amíg ki nem javítják.
     S.dinHiba = S.dinHiba || {};
-    if (S.dinHiba[kulcs] != null) inp.value = S.dinHiba[kulcs]; else if (S.beteg[kulcs] != null) inp.value = S.beteg[kulcs];
+    if (S.dinHiba[kulcs]) inp.value = S.dinHiba[kulcs]; else if (S.beteg[kulcs] != null) inp.value = S.beteg[kulcs];
     function jelol() { var r = S.dinHiba[kulcs] != null; inp.style.borderColor = r ? 'var(--l1)' : ''; inp.style.background = r ? 'var(--l1b)' : ''; }
     jelol();
     inp.oninput = function () {
-      var sz = parseFloat(this.value), rossz = this.value !== '' && (isNaN(sz) || (min != null && sz < min) || (max != null && sz > max));
+      var sz = parseFloat(this.value), rossz = nemSzam(this) || this.value !== '' && (isNaN(sz) || (min != null && sz < min) || (max != null && sz > max));
       if (rossz) S.dinHiba[kulcs] = this.value; else delete S.dinHiba[kulcs];
       jelol();
       S.beteg[kulcs] = (this.value === '' || rossz) ? null : sz; S.keziMezo[kulcs] = true; ertekel(); fejlecFrissit(); kritikusBanner(); frissitNav(); perzisztal(); };
@@ -2196,7 +2205,7 @@
     if (b.temp != null) v.push('testhő ' + String(b.temp).replace('.', ',') + ' °C');
     var g = (S.utolso && S.utolso.szarmaztatott && S.utolso.szarmaztatott.gcs);
     if (g != null) v.push('GCS ' + g);
-    return v;
+    return v.concat(['vercukor', 'pefrSzazalek', 'maghomerseklet'].map(mertSzoveg).filter(Boolean));
   }
   // Szöveges triázs-összegzés (a kötelező triázs-dokumentációhoz; MedSolba beilleszthető).
   // ---- Infekciókontroll / izolációs igény (nem szint-módosító, párhuzamos jelzés) ---
@@ -2271,7 +2280,7 @@
 
   // Az app változatszáma: az összegzésbe is bekerül, hogy utólag látszódjon, melyik változat sorolt be.
   // Kiadáskor az index.html ?v= számával együtt léptetendő.
-  var APP_VERZIO = '150';
+  var APP_VERZIO = '151';
 
   // Az app SAJÁT szabályai. A mérési sávok a tankönyv MEWS-táblájából valók (86. o.), de azt, hogy egy sáv melyik
   // MSTR-szintet adja, az app határozza meg, nem az MSTR. A többinél (delirium tremens, zajló anafilaxia, hirtelen

@@ -1,6 +1,6 @@
-# Ellenőrzési jegyzőkönyv, MSTR Triázs Döntéstámogató v150
+# Ellenőrzési jegyzőkönyv, MSTR Triázs Döntéstámogató v151
 
-Dátum: 2026. december 22. A kutatás előtti változat. A v149-hez képest a szabályok és a kérdések közelebb kerültek a forrásokhoz, a felület és a validálási mód hibái javultak.
+Dátum: 2026. december 24. A kutatás előtti változat. A v150-hez képest négy hiba javult, a szabályok szintje nem változott.
 
 Ez technikai és forrásegyezési ellenőrzés. Azt mutatja meg, hogy az app azt csinálja, amit a forrásai és a követelményei előírnak. Azt nem, hogy valódi betegeknél mennyire pontos, azt a validálás fogja.
 
@@ -10,9 +10,9 @@ Az ellenőrzést Claude (AI) végezte, több, egymás eredményét nem ismerő A
 
 | Fájl | SHA-256 |
 |---|---|
-| docs/index.html (az élő oldal) | `05b3b5b65ac8311c8ad04095cceb8d8e0bafec177c353f4ce6d65fe8d901ac1e` |
+| docs/index.html (az élő oldal) | `3e64445713a58e791a0d07c1d6c3397da0136544a8fb1221369a2bfaeb732e1a` |
 | app/js/engine.js (döntési motor) | `dd4b995133c0b03e6bc8f9201802e55aeb46bd432ca4d15705031f60a3aeb49d` |
-| app/js/kb.js (szabálykönyv, 488 szabály) | `da7859800cad8320da5f2fcda3d9b14c68e02582f8a9e44e6dad3f4ee8caf493` |
+| app/js/kb.js (szabálykönyv, 488 szabály) | `51ffb694930d93f41e90456aa1e3aba5416c6f21826d0e2ee4cac439b9ced34e` |
 
 Az élő oldal akkor azonos ezzel a változattal, ha a letöltött fájl lenyomata megegyezik az elsővel.
 
@@ -25,6 +25,7 @@ jsc app/tests/teljes_ellenorzes_jsc.js
 jsc app/tests/run_tests_jsc.js
 jsc app/tests/o2_alapertek_jsc.js
 jsc app/tests/stroke_idoablak_jsc.js
+jsc app/tests/figyelmeztetes_dia_jsc.js
 ```
 
 A felület: az app mappát helyi kiszolgálóról megnyitva, a böngésző konzoljában, a `felulet_ellenorzes.js` elején leírt módon: `funkciok()`, `run(1250, 7)`, `run(1250, 99)`, `panaszok(8, 11)`, `elrendezes()`.
@@ -51,6 +52,7 @@ A véletlen esetek rögzített kezdőértékből készülnek, ezért minden fut�
 | A v150 új kérdései | minden válasz a forrás szerinti szintet adja | 100 | hibátlan |
 | Kötelező kérdések | válasz vagy „A lapról nem derül ki” nélkül nincs eredmény | 389 | hibátlan |
 | Stroke | 4,5 órán belül 2, azon túl 3 (jegyzet 154. o.) | 4 | hibátlan |
+| Magas vérnyomás figyelmeztetése csak diasztolés értékkel | tankönyv 46. o. | 13 | hibátlan |
 | Források esetpéldái | a várt szint jöjjön ki | 75 | 74 egyezik, az eset_47 nem |
 
 ## A felület: mit kell tudnia és teljesül-e
@@ -63,7 +65,7 @@ A véletlen esetek rögzített kezdőértékből készülnek, ezért minden fut�
 | Első megtekintés | minden jel látszik, gyermekre vonatkozó jel felnőttnél újrakérdez | hibátlan |
 | Életkor | 0-24 hónap vagy 2-120 év, tört és lehetetlen érték nem megy tovább | hibátlan |
 | Panaszkereső | minden név és rokon értelmű szó elvezet a panaszhoz, az Enter a kijelölt panaszt választja | hibátlan |
-| Mért értékek | lehetetlen érték és felcserélt vérnyomás megállít, görgetés és dupla kattintás nem ír át adatot, 5202 dupla kattintással is próbálva | hibátlan |
+| Mért értékek | lehetetlen érték, felcserélt vérnyomás és számként nem olvasható beírás (például „88-90”) megállít, görgetés és dupla kattintás nem ír át adatot (a v150-en 5202 dupla kattintással is próbálva) | hibátlan |
 | Hiányzó adat | a fájdalom „nem értékelhető”, a GCS összpontszámként is megadható, az eredmény jelzi, mi hiányzik | hibátlan |
 | Panasz vagy érték javítása | a már nem érvényes válasz az adatból és a naplóból is törlődik | hibátlan |
 | MedSol-lelet | 15 formátum, két lelet nem keveredik, a név, a TAJ, a KBA és a születési dátum nem tárolódik | hibátlan, de csak mintaszövegeken |
@@ -101,6 +103,15 @@ Tizenhárom szabálynál a szintet az app határozza meg, mert a forrás nem ad 
 | Zajló anafilaxia | 1 |
 | Hirtelen kettőslátás (a CTAS 132. dia 3-at ad) | 2 |
 
+## Amit a v151-ben változtattunk
+
+1. A számként nem olvasható beírás, például a „88-90” vagy Firefoxban a „88%”, piros marad és megállít. A v150 az ilyen értéket jelzés nélkül kihagyta, emiatt enyhébb szint jöhetett ki.
+2. Ha csak a diasztolés vérnyomás ismert, a magas vérnyomás figyelmeztetése akkor is megjelenik (tankönyv 46. o.).
+3. A validálási exportban a nehézlégzés foka mellett nem szerepel olyan oxigénszint vagy csúcsáramlás, amelyet nem mértek.
+4. Az eredménylap „Mért értékek” sorában a vércukor, a maghőmérséklet és a csúcsáramlás is látszik.
+
+100 000 véletlen betegnél a v150 és a v151 minden esetben ugyanazt a szintet adta. A figyelmeztetések csak a 2. pont szerint változtak, 6095 betegnél.
+
 ## Amit a v150-ben változtattunk
 
 Szabályok:
@@ -127,7 +138,7 @@ Felület és validálási mód:
 7. Minden kérdésre lehet nemmel felelni, ezért a „nincs megválaszolva” lista csak a valóban kihagyott kérdést mutatja.
 8. Ha a böngésző tárolója betelik vagy két lapon fut az app, figyelmeztet.
 
-Állandó cím: /v150/. A korábbi változatok a /v147/, /v148/ és /v149/ címen változatlanul elérhetők, a bennük talált hibákkal együtt. Vizsgálathoz csak a legújabb változat használható.
+Állandó cím: /v151/. A korábbi változatok a /v147/, /v148/, /v149/ és /v150/ címen változatlanul elérhetők, a bennük talált hibákkal együtt. Vizsgálathoz csak a legújabb változat használható.
 
 ## Eldöntött szakmai kérdések
 

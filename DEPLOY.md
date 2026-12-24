@@ -47,8 +47,8 @@ A kiadott `docs/vNNN/` mappák nem módosíthatók, minden kiadás új mappát k
 5. `python3 munka/szabalylista.py`, a szabálylista frissítése.
 6. Próbák a projekt gyökeréből, a macOS beépített `jsc` programjával:
    `teljes_ellenorzes_jsc.js`, `run_tests_jsc.js` (elvárt: 74/75, az egyetlen eltérés az
-   eset_47), `o2_alapertek_jsc.js`, `stroke_idoablak_jsc.js`. A felület próbája a
-   `felulet_ellenorzes.js` elején van leírva.
+   eset_47), `o2_alapertek_jsc.js`, `stroke_idoablak_jsc.js`,
+   `figyelmeztetes_dia_jsc.js`. A felület próbája a `felulet_ellenorzes.js` elején van leírva.
 7. `git add app dist docs`, commit, push. Az oldal egy-két percen belül frissül.
 8. Az élő oldal lenyomatának összevetése a `docs/index.html` lenyomatával.
 

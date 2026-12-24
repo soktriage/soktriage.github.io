@@ -19958,19 +19958,19 @@
       "options": [
         {
           "value": "sulyos",
-          "label": "Súlyos (SpO₂ <90%)"
+          "label": "Súlyos"
         },
         {
           "value": "kozepes",
-          "label": "Közepes/mérsékelt (SpO₂ 90-92%, PEFR <40%)"
+          "label": "Közepes/mérsékelt"
         },
         {
           "value": "enyhe",
-          "label": "Enyhe (SpO₂ 92-94%, PEFR 40-60%)"
+          "label": "Enyhe"
         },
         {
           "value": "nincs",
-          "label": "Nincs nehézlégzés (SpO₂ >94%, PEFR >60%)"
+          "label": "Nincs nehézlégzés"
         }
       ],
       "help": "A légzési munka klinikai megítélése + oxigénszaturáció (SpO₂); COPD-snél a beteg saját alapértéke a viszonyítás.",
@@ -24671,6 +24671,35 @@
       ]
     },
     {
+      "id": "int_magas_vernyomas_csak_dia",
+      "tipus": "forras_intelem",
+      "condition": [
+        {
+          "mezo": "eletkorEv",
+          "min": 16
+        },
+        {
+          "mezo": "dia",
+          "min": 131
+        },
+        {
+          "mezo": "sys",
+          "vanErtek": false
+        },
+        {
+          "mezo": "hipertoniaTunet",
+          "vanErtek": false
+        }
+      ],
+      "szoveg": "Magas vérnyomás: ha társuló tünet is van (fejfájás, hányinger, nehézlégzés, mellkasi fájdalom), a besorolás MSTR 2. Ilyenkor a „Hipertenzió” legyen a vezető panasz. Mellkasi fájdalomnál vagy nehézlégzésnél maradjon az a vezető panasz.",
+      "source": [
+        {
+          "doc": "tankonyv",
+          "page": 46
+        }
+      ]
+    },
+    {
       "id": "int_magas_vernyomas_200_sys",
       "tipus": "forras_intelem",
       "condition": [
@@ -24712,6 +24741,36 @@
         {
           "mezo": "sys",
           "max": 199
+        },
+        {
+          "mezo": "hipertoniaTunet",
+          "vanErtek": false
+        }
+      ],
+      "szoveg": "Magas vérnyomás: ha társuló tünet is van (fejfájás, hányinger, nehézlégzés, mellkasi fájdalom), a besorolás MSTR 3. Ilyenkor a „Hipertenzió” legyen a vezető panasz.",
+      "source": [
+        {
+          "doc": "tankonyv",
+          "page": 46
+        }
+      ]
+    },
+    {
+      "id": "int_magas_vernyomas_csak_110_dia",
+      "tipus": "forras_intelem",
+      "condition": [
+        {
+          "mezo": "eletkorEv",
+          "min": 16
+        },
+        {
+          "mezo": "dia",
+          "min": 110,
+          "max": 130
+        },
+        {
+          "mezo": "sys",
+          "vanErtek": false
         },
         {
           "mezo": "hipertoniaTunet",
