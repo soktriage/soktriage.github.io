@@ -1,6 +1,6 @@
-# Ellenőrzési jegyzőkönyv, MSTR Triázs Döntéstámogató v151
+# Ellenőrzési jegyzőkönyv, MSTR Triázs Döntéstámogató v152
 
-Dátum: 2026. december 24. A kutatás előtti változat. A v150-hez képest négy hiba javult, a szabályok szintje nem változott.
+Dátum: 2026. december 24. A kutatás előtti változat. A v151-hez képest a számmezők olvasása javult, a szabályok nem változtak.
 
 Ez technikai és forrásegyezési ellenőrzés. Azt mutatja meg, hogy az app azt csinálja, amit a forrásai és a követelményei előírnak. Azt nem, hogy valódi betegeknél mennyire pontos, azt a validálás fogja.
 
@@ -10,7 +10,7 @@ Az ellenőrzést Claude (AI) végezte, több, egymás eredményét nem ismerő A
 
 | Fájl | SHA-256 |
 |---|---|
-| docs/index.html (az élő oldal) | `3e64445713a58e791a0d07c1d6c3397da0136544a8fb1221369a2bfaeb732e1a` |
+| docs/index.html (az élő oldal) | `dcc8da223c1b94a2914b7117576a333b914f32836f8554a32e243869c2184d06` |
 | app/js/engine.js (döntési motor) | `dd4b995133c0b03e6bc8f9201802e55aeb46bd432ca4d15705031f60a3aeb49d` |
 | app/js/kb.js (szabálykönyv, 488 szabály) | `51ffb694930d93f41e90456aa1e3aba5416c6f21826d0e2ee4cac439b9ced34e` |
 
@@ -65,7 +65,7 @@ A véletlen esetek rögzített kezdőértékből készülnek, ezért minden fut�
 | Első megtekintés | minden jel látszik, gyermekre vonatkozó jel felnőttnél újrakérdez | hibátlan |
 | Életkor | 0-24 hónap vagy 2-120 év, tört és lehetetlen érték nem megy tovább | hibátlan |
 | Panaszkereső | minden név és rokon értelmű szó elvezet a panaszhoz, az Enter a kijelölt panaszt választja | hibátlan |
-| Mért értékek | lehetetlen érték, felcserélt vérnyomás és számként nem olvasható beírás (például „88-90”) megállít, görgetés és dupla kattintás nem ír át adatot (a v150-en 5202 dupla kattintással is próbálva) | hibátlan |
+| Mért értékek | lehetetlen érték, felcserélt vérnyomás és minden olyan beírás, amely nem egyetlen szám (például „88-90”, „2-3” vagy „88%”), megállít, a beírt szöveg félretételkor és lapfrissítéskor is megmarad, görgetés és dupla kattintás nem ír át adatot (a v150-en 5202 dupla kattintással is próbálva) | hibátlan |
 | Hiányzó adat | a fájdalom „nem értékelhető”, a GCS összpontszámként is megadható, az eredmény jelzi, mi hiányzik | hibátlan |
 | Panasz vagy érték javítása | a már nem érvényes válasz az adatból és a naplóból is törlődik | hibátlan |
 | MedSol-lelet | 15 formátum, két lelet nem keveredik, a név, a TAJ, a KBA és a születési dátum nem tárolódik | hibátlan, de csak mintaszövegeken |
@@ -75,7 +75,7 @@ A véletlen esetek rögzített kezdőértékből készülnek, ezért minden fut�
 | Validálási mód | sorszám és jelölők, eredmény nélküli eset is lezárható, az első eredmény és a javítások száma megmarad, törölt eset nem kerül vissza | hibátlan |
 | Export | 1000 egymás után bevitt eset hiánytalan, 40 oszlop, táblázatkezelőben (LibreOffice) és elemzőprogramban (Python) is megnyílik | hibátlan |
 | Elrendezés | 320, 375, 768, 1024, 1280 és 1920 képpont szélesen nincs kilógó szöveg, a kontraszt eléri a WCAG AA értéket | hibátlan |
-| Böngészők | Chrome, a Safari motorja (asztali és telefonméret), Firefox | hibátlan |
+| Böngészők | Chrome, a Safari motorja (asztali és telefonméret), Firefox. A számmezők valódi gépeléssel, a Safari motorján magyar és angol beállítással is, beállításonként 27 próba | hibátlan |
 | Adatvédelem | futás közben nincs külső lekérés, a fájl hálózat nélkül is működik | hibátlan |
 
 ## Egyezés a forrásokkal
@@ -103,9 +103,18 @@ Tizenhárom szabálynál a szintet az app határozza meg, mert a forrás nem ad 
 | Zajló anafilaxia | 1 |
 | Hirtelen kettőslátás (a CTAS 132. dia 3-at ad) | 2 |
 
+## Amit a v152-ben változtattunk
+
+1. A számmezőket minden böngészőben az app maga olvassa. A Safari a v151-ben elnyelte a kötőjelet és a szóközt, így a „2-3” vércukorból jelzés nélkül 23 lett, angol beállítással a tizedesvesszőt is, így az „5,6”-ból 56. Ami nem egyetlen szám, az most mindenhol piros, megállít, és a lap megírja, mit kell beírni.
+2. A pirossal jelölt beírás félretételkor és lapfrissítéskor is megmarad, eddig nyom nélkül eltűnt, és a felvétel folytatható volt nélküle.
+3. A szám elé vagy mögé írt szóköz nem hiba.
+4. Ha csak a diasztolés vérnyomás ismert, az eredménylap és az export a szisztolés vérnyomást jelzi hiányzónak.
+
+A döntési motor és a szabálykönyv fájlja azonos a v151-ével.
+
 ## Amit a v151-ben változtattunk
 
-1. A számként nem olvasható beírás, például a „88-90” vagy Firefoxban a „88%”, piros marad és megállít. A v150 az ilyen értéket jelzés nélkül kihagyta, emiatt enyhébb szint jöhetett ki.
+1. A számként nem olvasható beírás, például a „88-90” vagy Firefoxban a „88%”, piros marad és megállít (Safariban csak a v152-től). A v150 az ilyen értéket jelzés nélkül kihagyta, emiatt enyhébb szint jöhetett ki.
 2. Ha csak a diasztolés vérnyomás ismert, a magas vérnyomás figyelmeztetése akkor is megjelenik (tankönyv 46. o.).
 3. A validálási exportban a nehézlégzés foka mellett nem szerepel olyan oxigénszint vagy csúcsáramlás, amelyet nem mértek.
 4. Az eredménylap „Mért értékek” sorában a vércukor, a maghőmérséklet és a csúcsáramlás is látszik.
@@ -138,7 +147,7 @@ Felület és validálási mód:
 7. Minden kérdésre lehet nemmel felelni, ezért a „nincs megválaszolva” lista csak a valóban kihagyott kérdést mutatja.
 8. Ha a böngésző tárolója betelik vagy két lapon fut az app, figyelmeztet.
 
-Állandó cím: /v151/. A korábbi változatok a /v147/, /v148/, /v149/ és /v150/ címen változatlanul elérhetők, a bennük talált hibákkal együtt. Vizsgálathoz csak a legújabb változat használható.
+Állandó cím: /v152/. A korábbi változatok a /v147/, /v148/, /v149/, /v150/ és /v151/ címen változatlanul elérhetők, a bennük talált hibákkal együtt. Vizsgálathoz csak a legújabb változat használható.
 
 ## Eldöntött szakmai kérdések
 
