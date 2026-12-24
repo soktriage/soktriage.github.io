@@ -10,7 +10,7 @@ Az ellenőrzést Claude (AI) végezte, több, egymás eredményét nem ismerő A
 
 | Fájl | SHA-256 |
 |---|---|
-| docs/index.html (az élő oldal) | `4fc52e511adb6b8cc986bcc1b2ff080a9b22e57d64250af12378735c9cf3e845` |
+| docs/index.html (az élő oldal) | `157d8e010a218e6fa5ddad549eb7f2c8149e2b91a6d3162fc967ca798719e8c0` |
 | app/js/engine.js (döntési motor) | `dd4b995133c0b03e6bc8f9201802e55aeb46bd432ca4d15705031f60a3aeb49d` |
 | app/js/kb.js (szabálykönyv, 488 szabály) | `51ffb694930d93f41e90456aa1e3aba5416c6f21826d0e2ee4cac439b9ced34e` |
 
@@ -106,13 +106,14 @@ Tizenhárom szabálynál a szintet az app határozza meg, mert a forrás nem ad 
 ## Amit a v152-ben változtattunk
 
 1. A számmezőket minden böngészőben az app maga olvassa. A Safari a v151-ben elnyelte a kötőjelet és a szóközt, így a „2-3” vércukorból jelzés nélkül 23 lett, angol beállítással a tizedesvesszőt is, így az „5,6”-ból 56. Ami nem egyetlen szám, az most minden böngészőben piros, nem enged tovább, és a lap megírja, mit kell beírni. A szám körüli szóköz és a másolással bekerülő láthatatlan jel nem hiba.
-2. A pirossal jelölt beírás félretételkor és lapfrissítéskor is megmarad, eddig nyom nélkül eltűnt, és a felvétel folytatható volt nélküle. Hosszú vagy azonosítónak látszó szövegből csak a hiba ténye tárolódik.
-3. A kritikus sáv „Új keletű?” gombja sem enged tovább piros mező mellett. Eddig a hibás vérnyomás vagy pulzus így kimaradhatott a döntésből.
-4. Validálási módban a kész eset hibás vagy félig kitöltött mezővel nem írható felül, az app megnevezi a mezőt, az eredeti eredmény marad.
-5. Életkor: a korcsoport választása törli a hibás hónapot, a pontos kor beírása a korcsoport kijelölését. A 0 érték pirosra vált, ha a többi adat miatt már nem fogadható el.
-6. Ha csak a diasztolés vérnyomás ismert, az eredménylap és az export a szisztolés vérnyomást jelzi hiányzónak.
+2. A pirossal jelölt beírás félretételkor és lapfrissítéskor is megmarad, eddig nyom nélkül eltűnt, és a felvétel folytatható volt nélküle. Betűt, hétnél több számjegyet vagy hosszú szöveget tartalmazó beírásból csak a hiba ténye tárolódik.
+3. A lehetetlen mért érték (például 368 °C) piros marad, de nem kerül a mért adatok és a MedSolba másolható szöveg közé.
+4. A kritikus sáv egyik gombja sem enged tovább a lapon lévő piros mező mellett, és megnevezi a mezőt. Eddig az „Új keletű?” gombbal a hibás vérnyomás vagy pulzus kimaradhatott a döntésből.
+5. Validálási módban egyik lapon sem maradhat hibás mező, MSTR 1-nél sem. A kész eset hibás mezővel nem írható felül, az app megnevezi a mezőt, az eredeti eredmény marad.
+6. Életkor: a korcsoport választása törli a hibás hónapot, a pontos kor beírása a korcsoport kijelölését. A 0 érték pirosra vált, ha a többi adat miatt már nem fogadható el.
+7. Ha csak a diasztolés vérnyomás ismert, az eredménylap és az export a szisztolés vérnyomást jelzi hiányzónak.
 
-MSTR 1-nél az eredmény egy korábbi lapon hibásan hagyott vércukor mellett is megnyílik, mert a szintet nem változtatja, és az ellátás nem várhat.
+Napi módban MSTR 1-nél az eredmény egy másik lapon hibásan hagyott vércukor, életkor vagy az első megtekintésnél választott életveszélyes jel esetén hibás mért érték mellett is megnyílik, mert a szintet nem változtatja, és az ellátás nem várhat. A hibás érték ilyenkor kimarad.
 
 A döntési motor és a szabálykönyv fájlja azonos a v151-ével.
 

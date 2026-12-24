@@ -435,7 +435,7 @@
     var cim = $('fo').querySelector('.card-title'), a = document.activeElement;
     if (cim && (!a || a === document.body)) { cim.tabIndex = -1; cim.focus({ preventScroll: true }); }
   }
-  function megy(id) { if (id === 'eredmeny') { S.eset.vegTs = most(); elavultValaszokTorlese(); if (valBe()) S.hibasSzam = {}; } S.history.push(S.step); lepesre(id); }
+  function megy(id) { if (id === 'eredmeny') { S.eset.vegTs = most(); elavultValaszokTorlese(); } S.history.push(S.step); lepesre(id); }
   function vissza() { if (S.history.length) lepesre(S.history.pop()); }
   function ujra() {
     S = { step: KEZDO, history: [], beteg: {}, azon: {}, catKey: null, pathLog: [], utolso: null, autoMezo: {}, keziMezo: {}, eset: {} };
@@ -952,15 +952,17 @@
     var hibas = er && er.szint === 1 ? hibasVitalok() : [];
     if (hibas.length && padloMezoNelkul(hibas) !== 1) return;   // csak elgépelt értékből adódna az MSTR 1
     if (er && er.szint === 1 && S.step !== 'eredmeny') {
-      var tilt = !vitalokErvenyesek() || pirosLap();
+      var itt = !vitalokErvenyesek() || pirosLap(), hibasak = hibasMezok();
+      var tilt = itt || valBe() && hibasak.length > 0;   // validálásban a másik lapon hagyott hibás mező is számít, mert az eset mentődik
       var ban = el('div', 'crit-banner');
       ban.style.background = szinSzint(er.szint); ban.style.color = er.szint === 3 ? 'var(--l3on)' : '';
       var csakSzat = mstr1CsakSzaturaciobol();
       var bsp = el('span'); bsp.innerHTML = ikonSvg('warn') + '<span>MSTR 1, reszuszcitáció. Azonnali életmentő ellátás kell. ' +
-        (csakSzat ? 'A szint csak az alacsony szaturációból adódik. Ha ismert krónikus tüdőbeteg, ezt a légzési kérdéseknél jelölje.'
+        (tilt ? 'Előbb javítsa vagy törölje: ' + htmlBiztos(hibasak.join(', ')) + '.'
+                  : csakSzat ? 'A szint csak az alacsony szaturációból adódik. Ha ismert krónikus tüdőbeteg, ezt a légzési kérdéseknél jelölje.'
                   : valBe() ? 'A szint már nem változik. A lapon szereplő vitálparamétereket és a fájdalmat azért vigye be.' : 'További kitöltés nem szükséges.') + '</span>'; ban.appendChild(bsp);
       if (csakSzat && S.step !== 'megfigyeles') {
-        var g2 = el('button', 'btn', 'Új keletű? →'); g2.type = 'button'; g2.disabled = tilt;
+        var g2 = el('button', 'btn', 'Új keletű? →'); g2.type = 'button'; g2.disabled = itt;
         g2.onclick = function () { megy('megfigyeles'); };
         ban.appendChild(g2);
       }
@@ -1612,7 +1614,7 @@
   function valaszTorol(id) {
     var f = (KB.inputFields || []).filter(function (x) { return x.id === id; })[0];
     var volt = S.beteg[id] != null;   // két kérdésnek azonos lehet a felirata
-    delete S.beteg[id]; delete S.autoMezo[id]; delete S.keziMezo[id];
+    delete S.beteg[id]; delete S.autoMezo[id]; delete S.keziMezo[id]; if (S.hibasSzam) delete S.hibasSzam[id];
     if (f && volt) S.pathLog = S.pathLog.filter(function (x) { return x.lepes !== f.label; });
   }
   // Felnőttnél a csak gyermekre vonatkozó kritikus jel nem számít: ne tűnjön el szó nélkül, újra kell választani.
@@ -1796,20 +1798,24 @@
   // elnyeli a kötőjelet és a szóközt („2-3” vércukorból 23 lesz), angollal a tizedesvesszőt („5,6” → 56), a Firefox pedig
   // üres mezőnek jelenti a nem számot. Ami nem egyetlen szám, az hibás, a beírt szöveg mentéskor is megmarad, hogy javítható legyen.
   function szamOlvas(szoveg) {   // üres mező: null, nem egyetlen szám: NaN
-    var t = String(szoveg).replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2069]/g, '').trim();   // a másolással bekerülő láthatatlan jel nem hiba
+    var t = String(szoveg).replace(/[\u00AD\u200B-\u200F\u202A-\u202D\u2060-\u2069]/g, '').trim();   // a másolással bekerülő láthatatlan jel nem hiba
     return t === '' ? null : /^\d+([.,]\d+)?$/.test(t) ? parseFloat(t.replace(',', '.')) : NaN;
   }
   function hibasSzam(k) { return S.beteg[k] == null && S.hibasSzam ? S.hibasSzam[k] : undefined; }
   function szamBeir(k, ertek, szoveg) {   // a szoveg csak hibás beírásnál van megadva
     S.beteg[k] = szoveg == null ? ertek : null; S.hibasSzam = S.hibasSzam || {};
-    // Hosszú vagy azonosítónak látszó beírásnál csak a hiba ténye marad meg, mert név vagy TAJ-szám is lehet benne.
-    if (szoveg == null) delete S.hibasSzam[k]; else S.hibasSzam[k] = szoveg.trim().length > 20 || azonositoTorol(szoveg) !== szoveg ? '?' : szoveg.trim();
+    if (szoveg == null) { delete S.hibasSzam[k]; return; }
+    // Betűt, hétnél több számjegyet vagy hosszú szöveget tartalmazó beírásból csak a hiba ténye marad meg, mert név vagy TAJ-szám is lehet.
+    var t = szoveg.trim();
+    S.hibasSzam[k] = t.length > 20 || /[^\d\s.,<>~%°+\-–\/]/.test(t) || t.replace(/\D/g, '').length > 7 ? '?' : t;
   }
   function szamMezo(id, k, ertek) {
     if (S.beteg[k] != null) szamBeir(k, S.beteg[k]);   // a leletből átvett érték felülírja a korábbi hibás beírást
     var inp = el('input'); inp.type = 'text'; inp.id = id; inp.autocomplete = 'off'; inp.spellcheck = false;
     inp.setAttribute('inputmode', 'decimal');   // telefonon és táblagépen számbillentyűzet
     inp.value = hibasSzam(k) != null ? hibasSzam(k) : ertek == null ? '' : hu(ertek);
+    // Sok szóközzel beillesztett szám a mező elhagyása után üresnek látszana.
+    inp.onchange = function () { var v = szamOlvas(this.value); this.value = v == null ? '' : isNaN(v) ? this.value.trim() : hu(v); };
     return inp;
   }
   function pirosra(inp, rossz) { inp.style.borderColor = rossz ? 'var(--l1)' : ''; inp.style.background = rossz ? 'var(--l1b)' : ''; inp.setAttribute('aria-invalid', !!rossz); }
@@ -1844,7 +1850,9 @@
     vitalJelolok[kulcs] = plauzibilisJelzes; plauzibilisJelzes();
     inp.oninput = function () {
       var sz = szamOlvas(this.value);
-      szamBeir(kulcs, sz, isNaN(sz) ? this.value : null);
+      // Lehetetlen érték nem kerül a mért adatok közé. A 0-ról a többi adat dönt (nullaJo).
+      var rossz = isNaN(sz) || sz != null && (sz !== 0 || kulcs === 'temp') && ((min != null && sz < min) || (max != null && sz > max) || (step === 1 && sz % 1 !== 0));
+      szamBeir(kulcs, sz, rossz ? this.value : null);
       // Kor-mezők KÖLCSÖNÖSEN KIZÁRÓAK: az egyik kitöltése törli a másikat és a gyors kor-kategóriát, hogy ne
       // legyen ellentmondó életkor (ami rossz korspecifikus vitál-sávot adhatna).
       if (masikKor && (sz !== null || S.beteg.korKat)) {
@@ -2912,7 +2920,7 @@
       if (S.eset.id) { var a = valEsetek(); a.forEach(function (x) { if (x.id === S.eset.id && x.sorszam !== v) { x.sorszam = v; delete x.exp; } }); valEsetekMent(a); }
       perzisztal();
     }
-    var si = mezo('val-sorszam', 'Eset sorszáma', S.eset.sorszam, 12, function (v) {
+    var si = mezo('val-sorszam', 'Eset sorszáma', S.eset.sorszam, 60, function (v) {   // a hosszról a sorszamJo dönt, a mező szóközt nem vág le
       if (kerdez) return '';
       var jo = sorszamJo(v); sorszamMent(jo ? sorszamAlak(v) : '');
       return v && !jo && !/^[A-Za-z]{0,2}-?\d{0,5}$/.test(v) ? SORSZAM_HIBA : '';   // félig beírt sorszámnál még nem szól
